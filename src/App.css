@@ -1,0 +1,21 @@
+.app {
+  min-height: 100vh;
+}
+
+.main-content {
+  margin-left: 250px;
+  min-height: 100vh;
+  padding: 40px;
+  background: var(--color-surface);
+}
+
+.main-content h1 {
+  font-size: 28px;
+  color: var(--color-text);
+  margin-bottom: 10px;
+}
+
+.main-content p {
+  color: var(--color-text-secondary);
+  font-size: 15px;
+}

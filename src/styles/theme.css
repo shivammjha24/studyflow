@@ -1,0 +1,52 @@
+
+:root {
+  /* Main Theme */
+  --color-primary: #34D399;
+  --color-primary-light: #A7F3D0;
+  --color-primary-dark: #059669;
+
+  /* Backgrounds */
+  --color-bg: #163334;
+  --color-sidebar: #0B2528;
+  --color-surface: #F8FCFA;
+  --color-surface-hover: #EFF7F3;
+
+  /* Text */
+  --color-text: #172322;
+  --color-text-secondary: #647B75;
+  --color-text-light: #A9C0C0;
+  --color-white: #FFFFFF;
+
+  /* Borders */
+  --color-border: #DCE8E3;
+
+  /* Chart Colors */
+  --chart-mint: #34D399;
+  --chart-lavender: #A78BFA;
+  --chart-amber: #FBBF24;
+  --chart-rose: #FB7185;
+  --chart-sky: #38BDF8;
+  --chart-orange: #F97316;
+  --chart-teal: #2DD4BF;
+
+  /* Typography */
+  --font-primary: 'Inter', sans-serif;
+
+  /* Border Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  /* Shadows */
+  --shadow-card: 0 4px 20px rgba(11, 37, 40, 0.06);
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+}

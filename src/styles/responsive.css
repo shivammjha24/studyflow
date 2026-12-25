@@ -1,0 +1,132 @@
+/* ============================================
+   StudyFlow Global Responsive Styles
+   ============================================ */
+
+/* Tablets & Small Laptops (max-width: 1024px) */
+@media (max-width: 1024px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prep-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+}
+
+/* Mobile Devices (max-width: 768px) */
+@media (max-width: 768px) {
+  /* 1. Main Layout: Remove desktop sidebar margin */
+  .main-content {
+    margin-left: 0 !important;
+    padding: 18px 14px 92px !important; /* Bottom nav bar space */
+  }
+
+  .main-content h1 {
+    font-size: 22px;
+  }
+
+  /* 2. Sidebar -> Sleek Bottom Navigation Bar */
+  .sidebar {
+    width: 100% !important;
+    height: auto !important;
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    padding: 8px 10px !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: space-around;
+    z-index: 1000;
+    border-top: 1px solid rgba(52, 211, 153, 0.2);
+  }
+
+  .sidebar-logo,
+  .sidebar-label {
+    display: none !important;
+  }
+
+  .sidebar-menu {
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: space-around;
+    width: 100%;
+    gap: 4px !important;
+    overflow-x: auto;
+  }
+
+  .sidebar-link {
+    flex-direction: column;
+    gap: 4px !important;
+    padding: 8px 10px !important;
+    font-size: 11px !important;
+    white-space: nowrap;
+  }
+
+  .sidebar-bottom {
+    margin-top: 0 !important;
+  }
+
+  /* 3. Header */
+  .header {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 14px;
+    margin-bottom: 22px !important;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    width: 100% !important;
+    order: 3;
+  }
+
+  /* 4. Forms & Grids */
+  .prep-form,
+  .add-task-form {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tasks-controls {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .upcoming-exam-card {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 16px;
+  }
+}
+
+/* Small Phones (max-width: 600px) */
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px;
+  }
+
+  .stat-card {
+    padding: 16px !important;
+  }
+
+  .stat-card h2 {
+    font-size: 23px !important;
+  }
+
+  .task-row {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 10px;
+  }
+
+  .task-meta {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

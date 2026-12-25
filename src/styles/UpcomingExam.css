@@ -1,0 +1,114 @@
+.upcoming-exam {
+  background: var(--color-sidebar);
+  color: white;
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  margin-top: 25px;
+}
+
+.exam-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.exam-label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.exam-header h2 {
+  font-size: 21px;
+  margin-top: 12px;
+}
+
+.exam-header p {
+  font-size: 13px;
+  color: var(--color-text-light);
+  margin-top: 6px;
+}
+
+.exam-icon {
+  background: rgba(52, 211, 153, 0.15);
+  color: var(--color-primary);
+  padding: 13px;
+  border-radius: 12px;
+}
+
+.exam-countdown {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 30px 0;
+}
+
+.exam-countdown h1 {
+  font-size: 48px;
+  color: var(--color-primary);
+}
+
+.exam-countdown p {
+  font-size: 13px;
+  color: var(--color-text-light);
+}
+
+.exam-date {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--color-text-light);
+}
+
+.exam-progress {
+  margin-bottom: 25px;
+}
+
+.progress-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.progress-heading span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-light);
+}
+
+.progress-heading strong {
+  color: var(--color-primary);
+}
+
+.progress-track {
+  height: 9px;
+  background: #294547;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 20px;
+}
+
+.exam-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-primary);
+  color: var(--color-sidebar);
+  padding: 12px 17px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+}
+.upcoming-exam .exam-countdown h1 {
+  font-size: 48px;
+  color: var(--color-primary);
+}
