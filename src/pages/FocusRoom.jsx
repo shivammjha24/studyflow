@@ -3,7 +3,7 @@ import { Play, Pause, RotateCcw, CheckCircle2, Clock } from "lucide-react";
 import "../styles/FocusRoom.css";
 import { authFetch } from "../utils/api";
 
-const API_URL = "http://localhost:5000/api/focus";
+const API_URL = `${import.meta.env.VITE_API_URL}/api/focus`;
 
 const FocusRoom = () => {
   const [durationMinutes, setDurationMinutes] = useState(25);

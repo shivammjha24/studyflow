@@ -2,7 +2,7 @@ import { useState } from "react";
 import { GraduationCap, Mail, Lock, User } from "lucide-react";
 import "../styles/Auth.css";
 
-const API_URL = "http://localhost:5000/api/auth";
+const API_URL = `${import.meta.env.VITE_API_URL}/api/auth`;
 
 const Auth = ({ onLoginSuccess }) => {
   const [isLogin, setIsLogin] = useState(true);

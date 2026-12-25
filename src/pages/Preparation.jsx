@@ -3,7 +3,7 @@ import { Plus, Trash2, Calendar, BookOpen, Minus } from "lucide-react";
 import "../styles/Preparation.css";
 import { authFetch } from "../utils/api";
 
-const API_URL = "http://localhost:5000/api/subjects";
+const API_URL = `${import.meta.env.VITE_API_URL}/api/subjects`;
 
 const Preparation = () => {
   const [subjects, setSubjects] = useState([]);

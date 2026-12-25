@@ -21,9 +21,9 @@ const Dashboard = () => {
     const fetchDashboardData = async () => {
       try {
         const [tasksRes, notesRes, focusRes] = await Promise.all([
-          authFetch("http://localhost:5000/api/tasks"),
-          authFetch("http://localhost:5000/api/notes"),
-          authFetch("http://localhost:5000/api/focus")
+          authFetch(`${import.meta.env.VITE_API_URL}/api/tasks`),
+          authFetch(`${import.meta.env.VITE_API_URL}/api/notes`),
+          authFetch(`${import.meta.env.VITE_API_URL}/api/focus`)
         ]);
 
         const tasksData = await tasksRes.json();

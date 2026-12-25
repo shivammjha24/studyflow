@@ -3,7 +3,7 @@ import { Plus, CalendarDays, Clock, Trash2, BookOpen } from "lucide-react";
 import "../styles/StudyPlanner.css";
 import { authFetch } from "../utils/api";
 
-const API_URL = "http://localhost:5000/api/sessions";
+const API_URL = `${import.meta.env.VITE_API_URL}/api/sessions`;
 
 const StudyPlanner = () => {
   const [sessions, setSessions] = useState([]);
