@@ -18,7 +18,8 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       minlength: 6
-    }
+    },
+    avatar: { type: String, default: "" }
   },
   { timestamps: true }
 );

@@ -3,8 +3,9 @@ import { User, Lock, LogOut, CheckCircle2, Camera, Trash2, X } from "lucide-reac
 import "../styles/Settings.css";
 
 const AVATAR_KEY = "studyflow_profile_avatar_v1";
+const API_URL = `${import.meta.env.VITE_API_URL}/api/auth`;
 
-const Settings = ({ user, onLogout }) => {
+const Settings = ({ user, setUser, onLogout }) => {
   const fileInputRef = useRef(null);
 
   // Profile state
@@ -13,6 +14,8 @@ const Settings = ({ user, onLogout }) => {
   const [avatarUrl, setAvatarUrl] = useState(
     () => user?.avatar || localStorage.getItem(AVATAR_KEY) || ""
   );
+  const [avatarSaving, setAvatarSaving] = useState(false);
+  const [avatarError, setAvatarError] = useState("");
   const [showFullAvatar, setShowFullAvatar] = useState(false);
   const [profileSaved, setProfileSaved] = useState(false);
 
@@ -21,6 +24,51 @@ const Settings = ({ user, onLogout }) => {
   const [newPass, setNewPass] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
   const [passMessage, setPassMessage] = useState("");
+
+  // Helper: Avatar ko MongoDB Atlas mein save/remove karein
+  const saveAvatarToDB = async (newAvatar) => {
+    setAvatarSaving(true);
+    setAvatarError("");
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${API_URL}/avatar`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ avatar: newAvatar }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setAvatarError(data.error || "Failed to save avatar.");
+        return;
+      }
+
+      const updatedUser = data.user || { ...user, avatar: newAvatar };
+      setAvatarUrl(updatedUser.avatar || "");
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+
+      if (updatedUser.avatar) {
+        localStorage.setItem(AVATAR_KEY, updatedUser.avatar);
+      } else {
+        localStorage.removeItem(AVATAR_KEY);
+      }
+
+      if (typeof setUser === "function") {
+        setUser(updatedUser);
+      }
+
+      window.dispatchEvent(new Event("studyflow-profile-updated"));
+    } catch (err) {
+      console.error("Avatar sync error:", err);
+      setAvatarError("Server error while saving photo.");
+    } finally {
+      setAvatarSaving(false);
+    }
+  };
 
   const handleAvatarUpload = (e) => {
     const file = e.target.files?.[0];
@@ -35,18 +83,15 @@ const Settings = ({ user, onLogout }) => {
     reader.onloadend = () => {
       const base64 = reader.result;
       setAvatarUrl(base64);
-      localStorage.setItem(AVATAR_KEY, base64);
-      window.dispatchEvent(new Event("studyflow-profile-updated"));
+      saveAvatarToDB(base64);
     };
     reader.readAsDataURL(file);
   };
 
   const handleRemoveAvatar = () => {
-    setAvatarUrl("");
     setShowFullAvatar(false);
-    localStorage.removeItem(AVATAR_KEY);
     if (fileInputRef.current) fileInputRef.current.value = "";
-    window.dispatchEvent(new Event("studyflow-profile-updated"));
+    saveAvatarToDB("");
   };
 
   const handleSaveProfile = (e) => {
@@ -160,9 +205,10 @@ const Settings = ({ user, onLogout }) => {
             <div style={{ flex: 1, minWidth: 0 }}>
               <h4>{name || "Student"}</h4>
               <p>{email}</p>
-              <div style={{ display: "flex", gap: "8px", marginTop: "8px", flexWrap: "wrap" }}>
+              <div style={{ display: "flex", gap: "8px", marginTop: "8px", flexWrap: "wrap", alignItems: "center" }}>
                 <button
                   type="button"
+                  disabled={avatarSaving}
                   onClick={() => fileInputRef.current?.click()}
                   style={{
                     display: "inline-flex",
@@ -175,16 +221,22 @@ const Settings = ({ user, onLogout }) => {
                     color: "#4F46E5",
                     fontSize: "12px",
                     fontWeight: 600,
-                    cursor: "pointer",
+                    cursor: avatarSaving ? "not-allowed" : "pointer",
+                    opacity: avatarSaving ? 0.7 : 1,
                   }}
                 >
                   <Camera size={13} />
-                  {avatarUrl ? "Change Photo" : "Upload Photo"}
+                  {avatarSaving
+                    ? "Saving..."
+                    : avatarUrl
+                    ? "Change Photo"
+                    : "Upload Photo"}
                 </button>
 
                 {avatarUrl && (
                   <button
                     type="button"
+                    disabled={avatarSaving}
                     onClick={handleRemoveAvatar}
                     style={{
                       display: "inline-flex",
@@ -197,7 +249,8 @@ const Settings = ({ user, onLogout }) => {
                       color: "#DC2626",
                       fontSize: "12px",
                       fontWeight: 600,
-                      cursor: "pointer",
+                      cursor: avatarSaving ? "not-allowed" : "pointer",
+                      opacity: avatarSaving ? 0.7 : 1,
                     }}
                   >
                     <Trash2 size={13} />
@@ -205,6 +258,11 @@ const Settings = ({ user, onLogout }) => {
                   </button>
                 )}
               </div>
+              {avatarError && (
+                <p style={{ color: "#DC2626", fontSize: "12px", marginTop: "6px" }}>
+                  {avatarError}
+                </p>
+              )}
             </div>
           </div>
 

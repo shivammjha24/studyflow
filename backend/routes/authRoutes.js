@@ -2,13 +2,14 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const protect = require("../middleware/auth");
 
 const router = express.Router();
 
 // Helper: JWT Token generate karne ke liye
 const createToken = (userId) => {
   return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
-    expiresIn: "7d"
+    expiresIn: "7d",
   });
 };
 
@@ -31,7 +32,7 @@ router.post("/register", async (req, res) => {
     const user = await User.create({
       name,
       email,
-      password: hashedPassword
+      password: hashedPassword,
     });
 
     const token = createToken(user._id);
@@ -41,8 +42,9 @@ router.post("/register", async (req, res) => {
       user: {
         id: user._id,
         name: user.name,
-        email: user.email
-      }
+        email: user.email,
+        avatar: user.avatar || "",
+      },
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -73,8 +75,42 @@ router.post("/login", async (req, res) => {
       user: {
         id: user._id,
         name: user.name,
-        email: user.email
-      }
+        email: user.email,
+        avatar: user.avatar || "",
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// 3. UPDATE / REMOVE AVATAR (MongoDB Sync)
+router.patch("/avatar", protect, async (req, res) => {
+  try {
+    const { avatar } = req.body; // Base64 string ya empty "" (remove ke liye)
+    const userId = req.userId || req.user?.id || req.user?._id;
+
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized user" });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { avatar: avatar || "" },
+      { new: true }
+    ).select("-password");
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    res.json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar || "",
+      },
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
