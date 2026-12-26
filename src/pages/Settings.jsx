@@ -1,11 +1,19 @@
-import { useState } from "react";
-import { User, Lock, LogOut, CheckCircle2 } from "lucide-react";
+import { useState, useRef } from "react";
+import { User, Lock, LogOut, CheckCircle2, Camera, Trash2, X } from "lucide-react";
 import "../styles/Settings.css";
 
+const AVATAR_KEY = "studyflow_profile_avatar_v1";
+
 const Settings = ({ user, onLogout }) => {
+  const fileInputRef = useRef(null);
+
   // Profile state
   const [name, setName] = useState(user?.name || "Shivam");
   const [email, setEmail] = useState(user?.email || "student@studyflow.com");
+  const [avatarUrl, setAvatarUrl] = useState(
+    () => user?.avatar || localStorage.getItem(AVATAR_KEY) || ""
+  );
+  const [showFullAvatar, setShowFullAvatar] = useState(false);
   const [profileSaved, setProfileSaved] = useState(false);
 
   // Password state
@@ -14,9 +22,37 @@ const Settings = ({ user, onLogout }) => {
   const [confirmPass, setConfirmPass] = useState("");
   const [passMessage, setPassMessage] = useState("");
 
+  const handleAvatarUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Please select an image smaller than 2 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64 = reader.result;
+      setAvatarUrl(base64);
+      localStorage.setItem(AVATAR_KEY, base64);
+      window.dispatchEvent(new Event("studyflow-profile-updated"));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRemoveAvatar = () => {
+    setAvatarUrl("");
+    setShowFullAvatar(false);
+    localStorage.removeItem(AVATAR_KEY);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    window.dispatchEvent(new Event("studyflow-profile-updated"));
+  };
+
   const handleSaveProfile = (e) => {
     e.preventDefault();
     setProfileSaved(true);
+    window.dispatchEvent(new Event("studyflow-profile-updated"));
     setTimeout(() => setProfileSaved(false), 2500);
   };
 
@@ -58,13 +94,117 @@ const Settings = ({ user, onLogout }) => {
             <h3>Profile Information</h3>
           </div>
 
-          <div className="avatar-row">
-            <div className="settings-avatar">
-              {name.trim() ? name.trim().charAt(0).toUpperCase() : "S"}
+          <div className="avatar-row" style={{ alignItems: "center", gap: "14px" }}>
+            <div
+              onClick={() =>
+                avatarUrl ? setShowFullAvatar(true) : fileInputRef.current?.click()
+              }
+              style={{
+                position: "relative",
+                cursor: avatarUrl ? "zoom-in" : "pointer",
+                flexShrink: 0,
+              }}
+              title={
+                avatarUrl
+                  ? "Click to view full photo"
+                  : "Click to upload profile photo"
+              }
+            >
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt={name || "Student"}
+                  className="settings-avatar"
+                  style={{ objectFit: "cover", border: "2px solid #C7D2FE" }}
+                />
+              ) : (
+                <div className="settings-avatar">
+                  {name.trim() ? name.trim().charAt(0).toUpperCase() : "S"}
+                </div>
+              )}
+
+              <span
+                onClick={(e) => {
+                  e.stopPropagation();
+                  fileInputRef.current?.click();
+                }}
+                title="Change photo"
+                style={{
+                  position: "absolute",
+                  bottom: "-2px",
+                  right: "-2px",
+                  width: "22px",
+                  height: "22px",
+                  borderRadius: "50%",
+                  background: "#4F46E5",
+                  color: "#FFFFFF",
+                  border: "2px solid #FFFFFF",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  cursor: "pointer",
+                }}
+              >
+                <Camera size={12} />
+              </span>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                style={{ display: "none" }}
+                onChange={handleAvatarUpload}
+              />
             </div>
-            <div>
+
+            <div style={{ flex: 1, minWidth: 0 }}>
               <h4>{name || "Student"}</h4>
               <p>{email}</p>
+              <div style={{ display: "flex", gap: "8px", marginTop: "8px", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    padding: "5px 10px",
+                    borderRadius: "8px",
+                    border: "1px solid #C7D2FE",
+                    background: "#EEF2FF",
+                    color: "#4F46E5",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  <Camera size={13} />
+                  {avatarUrl ? "Change Photo" : "Upload Photo"}
+                </button>
+
+                {avatarUrl && (
+                  <button
+                    type="button"
+                    onClick={handleRemoveAvatar}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "5px",
+                      padding: "5px 10px",
+                      borderRadius: "8px",
+                      border: "1px solid #FECACA",
+                      background: "#FEF2F2",
+                      color: "#DC2626",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    <Trash2 size={13} />
+                    Remove
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
@@ -164,6 +304,29 @@ const Settings = ({ user, onLogout }) => {
           Logout
         </button>
       </section>
+
+      {/* Full-size Profile Photo Lightbox */}
+      {showFullAvatar && avatarUrl && (
+        <div
+          className="sf-avatar-lightbox"
+          onClick={() => setShowFullAvatar(false)}
+        >
+          <button
+            type="button"
+            className="sf-lightbox-close"
+            onClick={() => setShowFullAvatar(false)}
+            aria-label="Close full photo"
+          >
+            <X size={22} />
+          </button>
+          <img
+            src={avatarUrl}
+            alt={name || "Profile"}
+            className="sf-lightbox-img"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </div>
   );
 };

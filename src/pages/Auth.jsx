@@ -38,10 +38,9 @@ const Auth = ({ onLoginSuccess }) => {
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
-      // Parent App ko batayein ki user login ho gaya hai
       onLoginSuccess(data.user);
     } catch (err) {
-      setError("Server se connect nahi ho pa raha. Backend chal raha hai?");
+      setError("Unable to connect to the server. Please try again later.");
     } finally {
       setLoading(false);
     }

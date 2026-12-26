@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { Play, Pause, RotateCcw, CheckCircle2, Clock } from "lucide-react";
 import "../styles/FocusRoom.css";
 import { authFetch } from "../utils/api";
@@ -6,14 +7,23 @@ import { authFetch } from "../utils/api";
 const API_URL = `${import.meta.env.VITE_API_URL}/api/focus`;
 
 const FocusRoom = () => {
-  const [durationMinutes, setDurationMinutes] = useState(25);
-  const [secondsLeft, setSecondsLeft] = useState(25 * 60);
+  const location = useLocation();
+  const routineData = location.state || {};
+
+  // Agar routine se aaya hai toh uska duration & topic/subject, warna default
+  const initialMinutes = routineData.durationMinutes || 25;
+  const initialSubject = routineData.topic
+    ? `${routineData.subject}: ${routineData.topic}`
+    : routineData.subject || "General Study";
+
+  const [durationMinutes, setDurationMinutes] = useState(initialMinutes);
+  const [secondsLeft, setSecondsLeft] = useState(initialMinutes * 60);
   const [isRunning, setIsRunning] = useState(false);
-  const [subject, setSubject] = useState("General Study");
+  const [subject, setSubject] = useState(initialSubject);
   const [todayMinutes, setTodayMinutes] = useState(0);
   const [savedMsg, setSavedMsg] = useState("");
 
-  // 1. Page load par aaj ka total focus time laayein
+  // 1. Today's focus minutes fetch karein
   useEffect(() => {
     const fetchFocusStats = async () => {
       try {
@@ -27,7 +37,22 @@ const FocusRoom = () => {
     fetchFocusStats();
   }, []);
 
-  // 2. Completed session MongoDB mein save karein
+  // 2. Agar doosre routine slot se /focus par aaye toh state update karein
+  useEffect(() => {
+    if (routineData.durationMinutes || routineData.subject) {
+      const mins = routineData.durationMinutes || 25;
+      setIsRunning(false);
+      setDurationMinutes(mins);
+      setSecondsLeft(mins * 60);
+      setSubject(
+        routineData.topic
+          ? `${routineData.subject}: ${routineData.topic}`
+          : routineData.subject || "General Study"
+      );
+    }
+  }, [routineData.durationMinutes, routineData.subject, routineData.topic]);
+
+  // 3. Completed session MongoDB mein save karein
   const saveFocusSession = async (mins) => {
     try {
       const res = await authFetch(API_URL, {
@@ -35,8 +60,8 @@ const FocusRoom = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           durationMinutes: mins,
-          subject: subject.trim() || "General Study"
-        })
+          subject: subject.trim() || "General Study",
+        }),
       });
       if (res.ok) {
         setTodayMinutes((prev) => prev + mins);
@@ -48,7 +73,7 @@ const FocusRoom = () => {
     }
   };
 
-  // 3. Countdown timer logic
+  // 4. Countdown timer logic
   useEffect(() => {
     if (!isRunning) return;
 
@@ -89,7 +114,9 @@ const FocusRoom = () => {
       <div className="focus-card">
         <div className="focus-today-pill">
           <Clock size={15} />
-          <span>Today's Focus: <strong>{todayMinutes} min</strong></span>
+          <span>
+            Today&apos;s Focus: <strong>{todayMinutes} min</strong>
+          </span>
         </div>
 
         {/* Presets */}

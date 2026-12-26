@@ -18,6 +18,7 @@ import FocusRoom from "./pages/FocusRoom";
 import StudyPlanner from "./pages/StudyPlanner";
 import Settings from "./pages/Settings";
 import Auth from "./pages/Auth";
+import Syllabus from "./pages/Syllabus";
 
 import "./App.css";
 
@@ -108,6 +109,7 @@ function AppLayout({ user, setUser, onLogout }) {
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/syllabus" element={<Syllabus />} />
         </Routes>
       </main>
     </div>

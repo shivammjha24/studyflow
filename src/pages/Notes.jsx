@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Plus,
   Search,
@@ -6,14 +6,28 @@ import {
   Trash2,
   LayoutGrid,
   List,
-  Tag
+  Tag,
+  Paperclip,
+  FileText,
+  Image as ImageIcon,
+  Eye,
+  Download,
+  X,
 } from "lucide-react";
 import "../styles/Notes.css";
 import { authFetch } from "../utils/api";
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api/notes`;
 
+const formatFileSize = (bytes) => {
+  if (!bytes) return "";
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
 const Notes = () => {
+  const fileInputRef = useRef(null);
+
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -25,6 +39,11 @@ const Notes = () => {
   const [subject, setSubject] = useState("");
   const [content, setContent] = useState("");
   const [tagsInput, setTagsInput] = useState("");
+  const [attachment, setAttachment] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  // Preview modal state
+  const [previewFile, setPreviewFile] = useState(null);
 
   // 1. Page load hote hi MongoDB se saare notes laayein
   useEffect(() => {
@@ -32,7 +51,7 @@ const Notes = () => {
       try {
         const res = await authFetch(API_URL);
         const data = await res.json();
-        setNotes(data);
+        setNotes(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error("Error fetching notes:", err);
       } finally {
@@ -43,16 +62,57 @@ const Notes = () => {
     fetchNotes();
   }, []);
 
+  // File select & Base64 convert (max 5 MB)
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const isValid =
+      file.type === "application/pdf" || file.type.startsWith("image/");
+    if (!isValid) {
+      alert("Only PDF and Image files are allowed.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("File size must be under 5 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setAttachment({
+        name: file.name,
+        type: file.type,
+        data: reader.result,
+        size: file.size,
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const clearAttachment = () => {
+    setAttachment(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
   // 2. Naya note MongoDB mein save karein (POST)
   const handleAddNote = async (e) => {
     e.preventDefault();
-    if (!title.trim() || !content.trim()) return;
+    if (!title.trim()) return;
+    if (!content.trim() && !attachment) {
+      alert("Please write a note or attach a PDF / Image.");
+      return;
+    }
 
     const tags = tagsInput
       .split(",")
       .map((tag) => tag.trim().toLowerCase())
       .filter(Boolean);
 
+    setSaving(true);
     try {
       const res = await authFetch(API_URL, {
         method: "POST",
@@ -61,19 +121,28 @@ const Notes = () => {
           title: title.trim(),
           subject: subject.trim() || "General",
           content: content.trim(),
-          tags
-        })
+          tags,
+          attachment: attachment || undefined,
+        }),
       });
       const savedNote = await res.json();
 
-      setNotes((prev) => [savedNote, ...prev]);
-      setTitle("");
-      setSubject("");
-      setContent("");
-      setTagsInput("");
-      setShowForm(false);
+      if (res.ok) {
+        setNotes((prev) => [savedNote, ...prev]);
+        setTitle("");
+        setSubject("");
+        setContent("");
+        setTagsInput("");
+        clearAttachment();
+        setShowForm(false);
+      } else {
+        alert(savedNote.error || "Could not save note.");
+      }
     } catch (err) {
       console.error("Error adding note:", err);
+      alert("Error saving note. Check if backend limit is 15mb.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -83,7 +152,7 @@ const Notes = () => {
       const res = await authFetch(`${API_URL}/${note._id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ favorite: !note.favorite })
+        body: JSON.stringify({ favorite: !note.favorite }),
       });
       const updatedNote = await res.json();
 
@@ -109,9 +178,10 @@ const Notes = () => {
   const filteredNotes = notes.filter((note) => {
     const query = search.toLowerCase();
     return (
-      note.title.toLowerCase().includes(query) ||
-      note.subject.toLowerCase().includes(query) ||
-      note.content.toLowerCase().includes(query) ||
+      (note.title || "").toLowerCase().includes(query) ||
+      (note.subject || "").toLowerCase().includes(query) ||
+      (note.content || "").toLowerCase().includes(query) ||
+      (note.attachment?.name || "").toLowerCase().includes(query) ||
       (note.tags || []).some((t) => t.includes(query))
     );
   });
@@ -121,7 +191,7 @@ const Notes = () => {
     if (!dateStr) return "Today";
     return new Date(dateStr).toLocaleDateString("en-IN", {
       day: "numeric",
-      month: "short"
+      month: "short",
     });
   };
 
@@ -131,7 +201,7 @@ const Notes = () => {
       <div className="notes-header">
         <div>
           <h2>My Notes</h2>
-          <p>Save definitions, formulas, code snippets, and quick revision points</p>
+          <p>Save PDFs, handwritten images, formulas, and quick revision points</p>
         </div>
 
         <button
@@ -164,12 +234,92 @@ const Notes = () => {
           </div>
 
           <textarea
-            rows="4"
-            placeholder="Write your note, formula, or code snippet here..."
+            rows="3"
+            placeholder="Write your note (optional if attaching a PDF/Image)..."
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            required
           />
+
+          {/* PDF / Image Attachment Row */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              flexWrap: "wrap",
+            }}
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/pdf,image/*"
+              style={{ display: "none" }}
+              onChange={handleFileChange}
+            />
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "8px 14px",
+                borderRadius: "10px",
+                border: "1px dashed #6366F1",
+                background: "#EEF2FF",
+                color: "#4F46E5",
+                fontSize: "13px",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              <Paperclip size={15} />
+              {attachment ? "Change File" : "Attach PDF / Image (max 5 MB)"}
+            </button>
+
+            {attachment && (
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  padding: "6px 12px",
+                  borderRadius: "10px",
+                  background: "#F8FAFC",
+                  border: "1px solid #CBD5E1",
+                  fontSize: "12.5px",
+                  color: "#0F172A",
+                }}
+              >
+                {attachment.type === "application/pdf" ? (
+                  <FileText size={15} color="#DC2626" />
+                ) : (
+                  <ImageIcon size={15} color="#4F46E5" />
+                )}
+                <span>
+                  {attachment.name}{" "}
+                  <small style={{ color: "#64748B" }}>
+                    ({formatFileSize(attachment.size)})
+                  </small>
+                </span>
+                <button
+                  type="button"
+                  onClick={clearAttachment}
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    cursor: "pointer",
+                    color: "#64748B",
+                    display: "flex",
+                  }}
+                  title="Remove attachment"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            )}
+          </div>
 
           <div className="note-form-row">
             <input
@@ -178,8 +328,8 @@ const Notes = () => {
               value={tagsInput}
               onChange={(e) => setTagsInput(e.target.value)}
             />
-            <button type="submit" className="add-note-btn">
-              Save Note
+            <button type="submit" className="add-note-btn" disabled={saving}>
+              {saving ? "Saving..." : "Save Note"}
             </button>
           </div>
         </form>
@@ -191,7 +341,7 @@ const Notes = () => {
           <Search size={16} />
           <input
             type="text"
-            placeholder="Search by title, subject, or tag..."
+            placeholder="Search by title, subject, file name, or tag..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -224,47 +374,253 @@ const Notes = () => {
         <p className="empty-notes">No notes found. Add your first note!</p>
       ) : (
         <div className={`notes-container ${viewMode}`}>
-          {filteredNotes.map((note) => (
-            <article className="note-card" key={note._id}>
-              <div className="note-card-top">
-                <span className="note-subject">{note.subject}</span>
+          {filteredNotes.map((note) => {
+            const hasFile = Boolean(note.attachment?.data);
+            const isPdf = note.attachment?.type === "application/pdf";
 
-                <div className="note-actions">
-                  <button
-                    type="button"
-                    className={`star-btn ${note.favorite ? "fav" : ""}`}
-                    onClick={() => toggleFavorite(note)}
-                    title="Favourite"
-                  >
-                    <Star size={16} fill={note.favorite ? "#FBBF24" : "none"} />
-                  </button>
-                  <button
-                    type="button"
-                    className="delete-note-btn"
-                    onClick={() => deleteNote(note._id)}
-                    title="Delete Note"
-                  >
-                    <Trash2 size={16} />
-                  </button>
+            return (
+              <article className="note-card" key={note._id}>
+                <div className="note-card-top">
+                  <span className="note-subject">{note.subject}</span>
+
+                  <div className="note-actions">
+                    <button
+                      type="button"
+                      className={`star-btn ${note.favorite ? "fav" : ""}`}
+                      onClick={() => toggleFavorite(note)}
+                      title="Favourite"
+                    >
+                      <Star size={16} fill={note.favorite ? "#FBBF24" : "none"} />
+                    </button>
+                    <button
+                      type="button"
+                      className="delete-note-btn"
+                      onClick={() => deleteNote(note._id)}
+                      title="Delete Note"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <h3>{note.title}</h3>
-              <p className="note-body">{note.content}</p>
+                <h3>{note.title}</h3>
+                {note.content && <p className="note-body">{note.content}</p>}
 
-              <div className="note-card-footer">
-                <div className="note-tags">
-                  {(note.tags || []).map((tag) => (
-                    <span className="tag-chip" key={tag}>
-                      <Tag size={11} />
-                      {tag}
-                    </span>
-                  ))}
+                {/* Attached PDF / Image Card */}
+                {hasFile && (
+                  <div
+                    style={{
+                      marginTop: "10px",
+                      marginBottom: "10px",
+                      padding: "10px 12px",
+                      borderRadius: "10px",
+                      background: isPdf ? "#FEF2F2" : "#EEF2FF",
+                      border: `1px solid ${isPdf ? "#FECACA" : "#C7D2FE"}`,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "10px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        minWidth: 0,
+                      }}
+                    >
+                      {isPdf ? (
+                        <FileText size={18} color="#DC2626" style={{ flexShrink: 0 }} />
+                      ) : (
+                        <ImageIcon size={18} color="#4F46E5" style={{ flexShrink: 0 }} />
+                      )}
+                      <div style={{ minWidth: 0 }}>
+                        <strong
+                          style={{
+                            display: "block",
+                            fontSize: "12.5px",
+                            color: "#0F172A",
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          {note.attachment.name}
+                        </strong>
+                        <span style={{ fontSize: "11px", color: "#64748B" }}>
+                          {isPdf ? "PDF Document" : "Image"} &middot;{" "}
+                          {formatFileSize(note.attachment.size)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div style={{ display: "flex", gap: "6px", flexShrink: 0 }}>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewFile(note.attachment)}
+                        title="Preview"
+                        style={{
+                          padding: "6px 8px",
+                          borderRadius: "8px",
+                          border: "1px solid #CBD5E1",
+                          background: "#FFFFFF",
+                          color: "#0F172A",
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "4px",
+                          fontSize: "12px",
+                          fontWeight: 600,
+                        }}
+                      >
+                        <Eye size={14} /> View
+                      </button>
+                      <a
+                        href={note.attachment.data}
+                        download={note.attachment.name}
+                        title="Download"
+                        style={{
+                          padding: "6px 8px",
+                          borderRadius: "8px",
+                          border: "1px solid #CBD5E1",
+                          background: "#FFFFFF",
+                          color: "#0F172A",
+                          display: "flex",
+                          alignItems: "center",
+                          textDecoration: "none",
+                        }}
+                      >
+                        <Download size={14} />
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                <div className="note-card-footer">
+                  <div className="note-tags">
+                    {(note.tags || []).map((tag) => (
+                      <span className="tag-chip" key={tag}>
+                        <Tag size={11} />
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="note-date-text">{formatDate(note.createdAt)}</span>
                 </div>
-                <span className="note-date-text">{formatDate(note.createdAt)}</span>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Full-Screen PDF / Image Preview Modal */}
+      {previewFile && (
+        <div
+          className="sf-avatar-lightbox"
+          onClick={() => setPreviewFile(null)}
+        >
+          <div
+            style={{
+              width: "92vw",
+              maxWidth: "950px",
+              height: "88vh",
+              background: "#FFFFFF",
+              borderRadius: "14px",
+              overflow: "hidden",
+              display: "flex",
+              flexDirection: "column",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                padding: "12px 16px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                borderBottom: "1px solid #E2E8F0",
+                gap: "12px",
+              }}
+            >
+              <strong
+                style={{
+                  fontSize: "14px",
+                  color: "#0F172A",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {previewFile.name}
+              </strong>
+              <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                <a
+                  href={previewFile.data}
+                  download={previewFile.name}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    padding: "6px 12px",
+                    borderRadius: "8px",
+                    background: "#EEF2FF",
+                    color: "#4F46E5",
+                    fontSize: "12.5px",
+                    fontWeight: 600,
+                    textDecoration: "none",
+                  }}
+                >
+                  <Download size={14} /> Download
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewFile(null)}
+                  style={{
+                    padding: "6px",
+                    borderRadius: "8px",
+                    border: "1px solid #CBD5E1",
+                    background: "#FFFFFF",
+                    cursor: "pointer",
+                    display: "flex",
+                  }}
+                >
+                  <X size={18} />
+                </button>
               </div>
-            </article>
-          ))}
+            </div>
+
+            {previewFile.type === "application/pdf" ? (
+              <iframe
+                src={previewFile.data}
+                title={previewFile.name}
+                style={{ width: "100%", height: "100%", border: "none" }}
+              />
+            ) : (
+              <div
+                style={{
+                  flex: 1,
+                  background: "#0F172A",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  overflow: "auto",
+                  padding: "16px",
+                }}
+              >
+                <img
+                  src={previewFile.data}
+                  alt={previewFile.name}
+                  style={{
+                    maxWidth: "100%",
+                    maxHeight: "100%",
+                    objectFit: "contain",
+                    borderRadius: "8px",
+                  }}
+                />
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -6,6 +7,7 @@ import {
   BookOpen,
   Timer,
   Calendar,
+  ListChecks,
   Settings,
   LogOut,
   GraduationCap,
@@ -13,16 +15,32 @@ import {
 } from "lucide-react";
 import "../styles/Sidebar.css";
 
+const AVATAR_KEY = "studyflow_profile_avatar_v1";
+
 function Sidebar({ isOpen, onClose, user, onLogout }) {
   const navigate = useNavigate();
 
+  const [avatarUrl, setAvatarUrl] = useState(
+    () => user?.avatar || localStorage.getItem(AVATAR_KEY) || ""
+  );
+
+  // Settings se photo upload/remove hone par live sync
+  useEffect(() => {
+    const syncAvatar = () => {
+      setAvatarUrl(localStorage.getItem(AVATAR_KEY) || user?.avatar || "");
+    };
+    window.addEventListener("studyflow-profile-updated", syncAvatar);
+    return () => window.removeEventListener("studyflow-profile-updated", syncAvatar);
+  }, [user]);
+
   const navItems = [
     { path: "/", label: "Dashboard", icon: LayoutDashboard },
+    { path: "/planner", label: "Study Planner", icon: Calendar },
     { path: "/tasks", label: "Tasks", icon: CheckSquare },
-    { path: "/notes", label: "Notes", icon: FileText },
+    { path: "/syllabus", label: "Syllabus", icon: ListChecks },
     { path: "/preparation", label: "Preparation", icon: BookOpen },
     { path: "/focus", label: "Focus Room", icon: Timer },
-    { path: "/planner", label: "Study Planner", icon: Calendar },
+    { path: "/notes", label: "Notes", icon: FileText },
   ];
 
   const handleLogout = () => {
@@ -75,7 +93,17 @@ function Sidebar({ isOpen, onClose, user, onLogout }) {
             if (onClose) onClose();
           }}
         >
-          <div className="sidebar-avatar">{initial}</div>
+          {avatarUrl ? (
+            <img
+              src={avatarUrl}
+              alt={user?.name || "Student"}
+              className="sidebar-avatar"
+              style={{ objectFit: "cover", border: "2px solid #C7D2FE" }}
+            />
+          ) : (
+            <div className="sidebar-avatar">{initial}</div>
+          )}
+
           <div className="sidebar-profile-info">
             <h4>{user?.name || "Student"}</h4>
             <p>{user?.email || "StudyFlow Member"}</p>

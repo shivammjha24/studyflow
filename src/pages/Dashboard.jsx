@@ -11,6 +11,7 @@ import UpcomingExam from "../components/UpcomingExam";
 import DashboardSections from "../components/DashboardSections";
 import DashboardCharts from "../components/DashboardCharts";
 import { authFetch } from "../utils/api";
+import TodayRoutineWidget from "../components/TodayRoutineWidget";
 
 const Dashboard = () => {
   const [tasks, setTasks] = useState([]);
@@ -104,6 +105,7 @@ const Dashboard = () => {
       </div>
 
       <UpcomingExam />
+      <TodayRoutineWidget />
       <DashboardSections tasks={tasks} notes={notes} />
       <DashboardCharts />
     </div>

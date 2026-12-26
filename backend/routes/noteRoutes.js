@@ -6,6 +6,7 @@ const router = express.Router();
 
 router.use(protect);
 
+// GET all notes
 router.get("/", async (req, res) => {
   try {
     const notes = await Note.find({ user: req.userId }).sort({ createdAt: -1 });
@@ -15,14 +16,17 @@ router.get("/", async (req, res) => {
   }
 });
 
+// CREATE note (with optional tags & PDF/Image attachment)
 router.post("/", async (req, res) => {
   try {
-    const { title, content, subject } = req.body;
+    const { title, content, subject, tags, attachment } = req.body;
     const newNote = await Note.create({
       title,
-      content,
-      subject,
-      user: req.userId
+      content: content || "",
+      subject: subject || "General",
+      tags: Array.isArray(tags) ? tags : [],
+      attachment: attachment?.data ? attachment : undefined,
+      user: req.userId,
     });
     res.status(201).json(newNote);
   } catch (err) {
@@ -30,6 +34,7 @@ router.post("/", async (req, res) => {
   }
 });
 
+// UPDATE note
 router.put("/:id", async (req, res) => {
   try {
     const updatedNote = await Note.findOneAndUpdate(
@@ -46,11 +51,12 @@ router.put("/:id", async (req, res) => {
   }
 });
 
+// DELETE note
 router.delete("/:id", async (req, res) => {
   try {
     const deletedNote = await Note.findOneAndDelete({
       _id: req.params.id,
-      user: req.userId
+      user: req.userId,
     });
     if (!deletedNote) {
       return res.status(404).json({ error: "Note not found" });
