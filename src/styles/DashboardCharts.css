@@ -44,3 +44,10 @@
   padding: 14px 10px 6px;
   border-radius: var(--radius-md);
 }
+
+.chart-empty {
+  text-align: center;
+  padding: 44px 16px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}

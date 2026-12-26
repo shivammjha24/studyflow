@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   BarChart,
   Bar,
@@ -10,110 +11,172 @@ import {
   Cell,
   Legend
 } from "recharts";
-
 import "../styles/DashboardCharts.css";
+import { authFetch } from "../utils/api";
+
+const COLORS = ["#10B981", "#8B5CF6", "#F59E0B", "#0EA5E9", "#F43F5E", "#14B8A6"];
 
 const DashboardCharts = () => {
-  // Demo data: Weekly study hours
-  const weeklyData = [
-    { day: "Mon", hours: 3.5 },
-    { day: "Tue", hours: 4.2 },
-    { day: "Wed", hours: 2.8 },
-    { day: "Thu", hours: 5.0 },
-    { day: "Fri", hours: 3.9 },
-    { day: "Sat", hours: 6.1 },
-    { day: "Sun", hours: 4.5 }
-  ];
+  const [subjects, setSubjects] = useState([]);
+  const [sessions, setSessions] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Demo data: Subject-wise study distribution
-  const subjectData = [
-    { name: "Advanced Java", value: 35, color: "#34D399" },
-    { name: "DSA", value: 25, color: "#A78BFA" },
-    { name: "DBMS", value: 20, color: "#FBBF24" },
-    { name: "React", value: 12, color: "#38BDF8" },
-    { name: "Others", value: 8, color: "#FB7185" }
-  ];
+  useEffect(() => {
+    const fetchChartData = async () => {
+      try {
+        const [subRes, sesRes] = await Promise.all([
+          authFetch(`${import.meta.env.VITE_API_URL}/api/subjects`),
+          authFetch(`${import.meta.env.VITE_API_URL}/api/sessions`)
+        ]);
+        const subData = await subRes.json();
+        const sesData = await sesRes.json();
+        setSubjects(Array.isArray(subData) ? subData : []);
+        setSessions(Array.isArray(sesData) ? sesData : []);
+      } catch (err) {
+        console.error("Error loading chart data:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchChartData();
+  }, []);
+
+  // Live Subject Distribution from MongoDB subjects (by total/completed topics)
+  const subjectData = subjects
+    .map((s, idx) => ({
+      name: s.name,
+      value: Math.max(s.completedTopics || 0, s.totalTopics || 1),
+      completed: s.completedTopics || 0,
+      total: s.totalTopics || 1,
+      color: COLORS[idx % COLORS.length]
+    }))
+    .slice(0, 6);
+
+  // Live Weekly Sessions count/hours (last 7 days Mon-Sun)
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const dayCounts = { Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0, Sun: 0 };
+
+  sessions.forEach((ses) => {
+    if (!ses.date) return;
+    const d = new Date(ses.date);
+    if (isNaN(d)) return;
+    const dayName = d.toLocaleDateString("en-US", { weekday: "short" });
+    if (dayCounts[dayName] !== undefined) {
+      dayCounts[dayName] += 1;
+    }
+  });
+
+  const weeklyData = days.map((day) => ({
+    day,
+    sessions: dayCounts[day]
+  }));
+
+  const hasSessions = sessions.length > 0;
+  const hasSubjects = subjectData.length > 0;
 
   return (
     <div className="dashboard-charts">
-      {/* Weekly Study Hours Chart */}
+      {/* Weekly Study Sessions Bar Chart */}
       <section className="chart-card">
         <div className="chart-heading">
-          <h3>Weekly Study Hours</h3>
-          <p>Your daily focus time this week</p>
+          <h3>Weekly Study Activity</h3>
+          <p>Sessions scheduled this week (from Study Planner)</p>
         </div>
 
         <div className="chart-container">
-          <ResponsiveContainer width="100%" height={240}>
-            <BarChart data={weeklyData}>
-              <XAxis
-                dataKey="day"
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: "#647B75", fontSize: 12 }}
-              />
-              <YAxis
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: "#647B75", fontSize: 12 }}
-                unit="h"
-              />
-              <Tooltip
-                cursor={{ fill: "#EFF7F3" }}
-                contentStyle={{
-                  borderRadius: "10px",
-                  border: "1px solid #DCE8E3",
-                  fontSize: "12px"
-                }}
-              />
-              <Bar
-                dataKey="hours"
-                fill="#34D399"
-                radius={[8, 8, 0, 0]}
-                barSize={32}
-              />
-            </BarChart>
-          </ResponsiveContainer>
+          {loading ? (
+            <p className="chart-empty">Loading chart...</p>
+          ) : !hasSessions ? (
+            <p className="chart-empty">
+              No study sessions yet. Add sessions in Study Planner to see your weekly graph!
+            </p>
+          ) : (
+            <ResponsiveContainer width="100%" height={230}>
+              <BarChart data={weeklyData} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
+                <XAxis
+                  dataKey="day"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#475569", fontSize: 12, fontWeight: 600 }}
+                />
+                <YAxis
+                  allowDecimals={false}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#64748B", fontSize: 11 }}
+                />
+                <Tooltip
+                  cursor={{ fill: "rgba(16, 185, 129, 0.08)" }}
+                  contentStyle={{
+                    borderRadius: "12px",
+                    border: "1px solid #E2E8F0",
+                    boxShadow: "0 6px 16px rgba(15, 23, 42, 0.08)",
+                    fontSize: "12px"
+                  }}
+                />
+                <Bar
+                  dataKey="sessions"
+                  name="Sessions"
+                  fill="#10B981"
+                  radius={[8, 8, 4, 4]}
+                  barSize={26}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
         </div>
       </section>
 
-      {/* Subject-wise Study Distribution Chart */}
+      {/* Subject Distribution Donut Chart */}
       <section className="chart-card">
         <div className="chart-heading">
           <h3>Subject Distribution</h3>
-          <p>Time spent across subjects (%)</p>
+          <p>Topics breakdown from Exam Preparation</p>
         </div>
 
         <div className="chart-container">
-          <ResponsiveContainer width="100%" height={240}>
-            <PieChart>
-              <Pie
-                data={subjectData}
-                dataKey="value"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                innerRadius={55}
-                outerRadius={82}
-                paddingAngle={4}
-              >
-                {subjectData.map((entry, index) => (
-                  <Cell key={index} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  borderRadius: "10px",
-                  border: "1px solid #DCE8E3",
-                  fontSize: "12px"
-                }}
-              />
-              <Legend
-                iconType="circle"
-                wrapperStyle={{ fontSize: "12px", color: "#647B75" }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
+          {loading ? (
+            <p className="chart-empty">Loading chart...</p>
+          ) : !hasSubjects ? (
+            <p className="chart-empty">
+              No subjects added yet. Add subjects in Preparation to see distribution!
+            </p>
+          ) : (
+            <ResponsiveContainer width="100%" height={240}>
+              <PieChart>
+                <Pie
+                  data={subjectData}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="45%"
+                  innerRadius={52}
+                  outerRadius={78}
+                  paddingAngle={4}
+                >
+                  {subjectData.map((entry, index) => (
+                    <Cell key={index} fill={entry.color} stroke="none" />
+                  ))}
+                </Pie>
+                <Tooltip
+                  formatter={(value, name, props) => [
+                    `${props.payload.completed} / ${props.payload.total} topics`,
+                    name
+                  ]}
+                  contentStyle={{
+                    borderRadius: "12px",
+                    border: "1px solid #E2E8F0",
+                    boxShadow: "0 6px 16px rgba(15, 23, 42, 0.08)",
+                    fontSize: "12px"
+                  }}
+                />
+                <Legend
+                  iconType="circle"
+                  wrapperStyle={{ fontSize: "12px", color: "#475569", paddingTop: "8px" }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          )}
         </div>
       </section>
     </div>

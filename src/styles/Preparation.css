@@ -104,3 +104,73 @@
   border: 1px dashed var(--color-border);
   text-align: center;
 }
+
+/* Named Topic Checklist */
+.topic-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.topic-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+.topic-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  flex: 1;
+}
+
+.topic-check-done { color: #059669; flex-shrink: 0; }
+.topic-check-pending { color: #64748B; flex-shrink: 0; }
+.topic-done-text { text-decoration: line-through; color: var(--color-text-secondary); }
+
+.topic-delete-btn {
+  background: transparent;
+  color: #94A3B8;
+  padding: 4px;
+  border-radius: 6px;
+}
+.topic-delete-btn:hover { color: #E11D48; background: #FFE4E6; }
+
+.add-topic-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.add-topic-row input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: #FFFFFF;
+  font-size: 12.5px;
+  outline: none;
+  color: var(--color-text);
+}
+
+.add-topic-btn {
+  background: var(--color-primary);
+  color: #FFFFFF;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
