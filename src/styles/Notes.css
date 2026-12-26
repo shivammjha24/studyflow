@@ -1,57 +1,43 @@
-.notes-page {
-  width: 100%;
-  padding-bottom: 40px;
-}
+.notes-page { width: 100%; padding-bottom: 40px; }
 
 .notes-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
   flex-wrap: wrap;
   gap: 12px;
 }
 
-.notes-header h2 {
-  font-size: 22px;
-  color: var(--color-text);
-  margin-bottom: 4px;
-}
-
-.notes-header p {
-  font-size: 13px;
-  color: var(--color-text-secondary);
-}
+.notes-header h2 { font-size: 22px; font-weight: 800; color: var(--color-text); }
+.notes-header p { font-size: 13px; color: var(--color-text-secondary); }
 
 .add-note-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  background: var(--color-primary);
-  color: var(--color-sidebar);
-  padding: 10px 16px;
+  background: linear-gradient(135deg, #4F46E5, #6366F1);
+  color: #FFFFFF;
+  padding: 10px 18px;
   border-radius: var(--radius-md);
   font-size: 13px;
   font-weight: 600;
 }
 
 .note-form {
-  background: var(--color-white);
-  border: 1px solid var(--color-border);
+  background: var(--bg-lavender);
+  border: 1px solid var(--border-lavender);
   border-radius: var(--radius-lg);
   padding: 20px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   box-shadow: var(--shadow-card);
 }
 
-.note-form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
+.note-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
 .note-form input,
 .note-form textarea {
@@ -60,14 +46,9 @@
   padding: 10px 12px;
   font-size: 13px;
   color: var(--color-text);
-  background: var(--color-surface);
+  background: #FFFFFF;
   outline: none;
   resize: vertical;
-}
-
-.note-form input:focus,
-.note-form textarea:focus {
-  border-color: var(--color-primary);
 }
 
 .notes-controls {
@@ -83,7 +64,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--color-white);
+  background: #FFFFFF;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 9px 14px;
@@ -91,34 +72,19 @@
   color: var(--color-text-secondary);
 }
 
-.notes-search input {
-  border: none;
-  outline: none;
-  width: 100%;
-  font-size: 13px;
-  background: transparent;
-}
+.notes-search input { border: none; outline: none; width: 100%; font-size: 13px; background: transparent; }
 
 .view-toggle {
   display: flex;
   gap: 6px;
-  background: var(--color-white);
+  background: #FFFFFF;
   border: 1px solid var(--color-border);
   padding: 4px;
   border-radius: var(--radius-sm);
 }
 
-.view-toggle button {
-  background: transparent;
-  color: var(--color-text-secondary);
-  padding: 7px 10px;
-  border-radius: 6px;
-}
-
-.view-toggle button.active {
-  background: var(--color-sidebar);
-  color: var(--color-primary);
-}
+.view-toggle button { background: transparent; color: var(--color-text-secondary); padding: 7px 10px; border-radius: 6px; }
+.view-toggle button.active { background: var(--color-primary); color: #FFFFFF; }
 
 .notes-container.grid {
   display: grid;
@@ -126,14 +92,9 @@
   gap: 18px;
 }
 
-.notes-container.list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
+.notes-container.list { display: flex; flex-direction: column; gap: 14px; }
 
 .note-card {
-  background: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: 20px;
@@ -141,67 +102,38 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  transition: var(--transition);
 }
 
-.note-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+.note-card:nth-child(5n+1) { background: var(--bg-mint); border-color: var(--border-mint); }
+.note-card:nth-child(5n+2) { background: var(--bg-lavender); border-color: var(--border-lavender); }
+.note-card:nth-child(5n+3) { background: var(--bg-amber); border-color: var(--border-amber); }
+.note-card:nth-child(5n+4) { background: var(--bg-sky); border-color: var(--border-sky); }
+.note-card:nth-child(5n+5) { background: var(--bg-rose); border-color: var(--border-rose); }
+
+.note-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+
+.note-card-top { display: flex; justify-content: space-between; align-items: center; }
 
 .note-subject {
   font-size: 11px;
-  font-weight: 600;
-  color: #059669;
-  background: #d1fae5;
+  font-weight: 700;
+  color: var(--color-primary);
+  background: rgba(255, 255, 255, 0.85);
   padding: 4px 10px;
   border-radius: 20px;
 }
 
-.note-actions {
-  display: flex;
-  gap: 8px;
-}
+.note-actions { display: flex; gap: 8px; }
+.star-btn, .delete-note-btn { background: transparent; color: #64748B; }
+.star-btn.fav { color: #F59E0B; }
+.delete-note-btn:hover { color: #E11D48; }
 
-.star-btn,
-.delete-note-btn {
-  background: transparent;
-  color: var(--color-text-light);
-}
+.note-card h3 { font-size: 16px; font-weight: 700; color: var(--color-text); }
+.note-body { font-size: 13px; line-height: 1.55; color: var(--color-text-secondary); flex: 1; }
 
-.star-btn.fav {
-  color: #fbbf24;
-}
-
-.delete-note-btn:hover {
-  color: #e11d48;
-}
-
-.note-card h3 {
-  font-size: 16px;
-  color: var(--color-text);
-}
-
-.note-body {
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--color-text-secondary);
-  flex: 1;
-}
-
-.note-card-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.note-tags {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
+.note-card-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.note-tags { display: flex; gap: 6px; flex-wrap: wrap; }
 
 .tag-chip {
   display: inline-flex;
@@ -209,20 +141,10 @@
   gap: 4px;
   font-size: 11px;
   color: var(--color-text-secondary);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.8);
   padding: 3px 8px;
   border-radius: 12px;
 }
 
-.note-date-text {
-  font-size: 11px;
-  color: var(--color-text-light);
-}
-
-.empty-notes {
-  text-align: center;
-  padding: 40px 0;
-  color: var(--color-text-secondary);
-  font-size: 13px;
-}
+.note-date-text { font-size: 11px; color: var(--color-text-secondary); }
+.empty-notes { text-align: center; padding: 40px; background: #FFFFFF; border-radius: var(--radius-lg); color: var(--color-text-secondary); }

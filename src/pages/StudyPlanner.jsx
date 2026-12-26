@@ -23,7 +23,7 @@ const StudyPlanner = () => {
   useEffect(() => {
     const fetchSessions = async () => {
       try {
-        const res = await autoFetch(API_URL);
+        const res = await authFetch(API_URL);
         const data = await res.json();
         setSessions(data);
       } catch (err) {
@@ -42,7 +42,7 @@ const StudyPlanner = () => {
     if (!subject.trim() || !topic.trim() || !date) return;
 
     try {
-      const res = await autoFetch(API_URL, {
+      const res = await authFetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -72,7 +72,7 @@ const StudyPlanner = () => {
   // 3. Session delete (DELETE)
   const deleteSession = async (id) => {
     try {
-      await autoFetch(`${API_URL}/${id}`, { method: "DELETE" });
+      await authFetch(`${API_URL}/${id}`, { method: "DELETE" });
       setSessions((prev) => prev.filter((s) => s._id !== id));
     } catch (err) {
       console.error("Error deleting session:", err);

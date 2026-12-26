@@ -3,61 +3,87 @@
   padding-bottom: 30px;
 }
 
-
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+  gap: 18px;
 }
 
 .stat-card {
-  background: #FFFFFF;
   padding: 22px;
-  border: 1px solid #DCE8E3;
-  border-radius: 18px;
-  box-shadow: 0 4px 20px rgba(11, 37, 40, 0.06);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-border);
+  background: #FFFFFF;
+  transition: var(--transition);
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* Different colorful pastel background for each stat card */
+.stat-card:nth-child(1) {
+  background: var(--bg-mint);
+  border-color: var(--border-mint);
+}
+.stat-card:nth-child(2) {
+  background: var(--bg-lavender);
+  border-color: var(--border-lavender);
+}
+.stat-card:nth-child(3) {
+  background: var(--bg-amber);
+  border-color: var(--border-amber);
+}
+.stat-card:nth-child(4) {
+  background: var(--bg-rose);
+  border-color: var(--border-rose);
 }
 
 .stat-icon {
-  width: 45px;
-  height: 45px;
-  border-radius: 12px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
 }
 
 .stat-icon.mint {
-  background: #D1FAE5;
-  color: #059669;
+  background: #10B981;
+  color: #FFFFFF;
 }
 
 .stat-icon.lavender {
-  background: #EDE9FE;
-  color: #7C3AED;
+  background: #8B5CF6;
+  color: #FFFFFF;
 }
 
 .stat-icon.amber {
-  background: #FEF3C7;
-  color: #D97706;
+  background: #F59E0B;
+  color: #FFFFFF;
 }
 
 .stat-icon.rose {
-  background: #FFE4E6;
-  color: #E11D48;
+  background: #F43F5E;
+  color: #FFFFFF;
 }
 
 .stat-title {
   font-size: 13px;
+  font-weight: 600;
   color: var(--color-text-secondary);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .stat-card h2 {
-  font-size: 27px;
+  font-size: 28px;
+  font-weight: 800;
   color: var(--color-text);
-  margin-bottom: 7px;
+  margin-bottom: 6px;
 }
 
 .stat-subtitle {

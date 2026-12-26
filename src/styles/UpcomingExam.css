@@ -1,75 +1,91 @@
 .upcoming-exam {
-  background: var(--color-sidebar);
-  color: white;
+  background: linear-gradient(135deg, #4F46E5 0%, #6366F1 55%, #7C3AED 100%);
+  color: #FFFFFF;
   padding: 28px;
-  border-radius: var(--radius-lg);
-  margin-top: 25px;
+  border-radius: var(--radius-xl);
+  margin-top: 22px;
+  box-shadow: 0 12px 30px rgba(79, 70, 229, 0.28);
 }
 
 .exam-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 16px;
 }
 
 .exam-label {
   font-size: 11px;
   letter-spacing: 1.5px;
-  color: var(--color-primary);
+  color: #E0E7FF;
   font-weight: 700;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
 .exam-header h2 {
-  font-size: 21px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #FFFFFF;
   margin-top: 12px;
 }
 
 .exam-header p {
   font-size: 13px;
-  color: var(--color-text-light);
-  margin-top: 6px;
+  color: #E0E7FF !important;
+  margin-top: 4px;
 }
 
 .exam-icon {
-  background: rgba(52, 211, 153, 0.15);
-  color: var(--color-primary);
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
   padding: 13px;
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 .exam-countdown {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin: 30px 0;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 26px 0;
 }
 
-.exam-countdown h1 {
+.upcoming-exam .exam-countdown h1 {
   font-size: 48px;
-  color: var(--color-primary);
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1;
 }
 
 .exam-countdown p {
   font-size: 13px;
-  color: var(--color-text-light);
+  color: #E0E7FF !important;
+  margin-top: 4px;
 }
 
 .exam-date {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   font-size: 13px;
-  color: var(--color-text-light);
+  font-weight: 600;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.16);
+  padding: 8px 14px;
+  border-radius: 12px;
 }
 
 .exam-progress {
-  margin-bottom: 25px;
+  margin-bottom: 22px;
 }
 
 .progress-heading {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   font-size: 13px;
 }
 
@@ -77,38 +93,41 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--color-text-light);
+  color: #E0E7FF;
 }
 
 .progress-heading strong {
-  color: var(--color-primary);
+  color: #FFFFFF;
 }
 
 .progress-track {
-  height: 9px;
-  background: #294547;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.25);
   border-radius: 20px;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background: var(--color-primary);
+  background: #34D399;
   border-radius: 20px;
 }
 
 .exam-button {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
-  background: var(--color-primary);
-  color: var(--color-sidebar);
-  padding: 12px 17px;
+  background: #FFFFFF;
+  color: #4F46E5;
+  padding: 12px 20px;
   border-radius: var(--radius-md);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.15);
+  transition: var(--transition);
 }
-.upcoming-exam .exam-countdown h1 {
-  font-size: 48px;
-  color: var(--color-primary);
+
+.exam-button:hover {
+  transform: translateY(-2px);
+  background: #EEF2FF;
 }

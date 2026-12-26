@@ -18,7 +18,7 @@ const Preparation = () => {
   useEffect(() => {
     const fetchSubjects = async () => {
       try {
-        const res = await autoFetch(API_URL);
+        const res = await authFetch(API_URL);
         const data = await res.json();
         setSubjects(Array.isArray(data) ? data : []);
       } catch (err) {
@@ -37,7 +37,7 @@ const Preparation = () => {
     if (!name.trim() || !examDate) return;
 
     try {
-      const res = await autoFetch(API_URL, {
+      const res = await authFetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -71,7 +71,7 @@ const Preparation = () => {
     if (newCount === subject.completedTopics) return;
 
     try {
-      const res = await autoFetch(`${API_URL}/${subject._id}`, {
+      const res = await authFetch(`${API_URL}/${subject._id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ completedTopics: newCount })
@@ -89,7 +89,7 @@ const Preparation = () => {
   // 4. Subject delete karein (DELETE)
   const deleteSubject = async (id) => {
     try {
-      await autoFetch(`${API_URL}/${id}`, { method: "DELETE" });
+      await authFetch(`${API_URL}/${id}`, { method: "DELETE" });
       setSubjects((prev) => prev.filter((s) => s._id !== id));
     } catch (err) {
       console.error("Error deleting subject:", err);

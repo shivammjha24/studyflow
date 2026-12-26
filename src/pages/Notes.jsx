@@ -30,7 +30,7 @@ const Notes = () => {
   useEffect(() => {
     const fetchNotes = async () => {
       try {
-        const res = await autoFetch(API_URL);
+        const res = await authFetch(API_URL);
         const data = await res.json();
         setNotes(data);
       } catch (err) {
@@ -54,7 +54,7 @@ const Notes = () => {
       .filter(Boolean);
 
     try {
-      const res = await autoFetch(API_URL, {
+      const res = await authFetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -80,7 +80,7 @@ const Notes = () => {
   // 3. Favourite toggle (PUT)
   const toggleFavorite = async (note) => {
     try {
-      const res = await autoFetch(`${API_URL}/${note._id}`, {
+      const res = await authFetch(`${API_URL}/${note._id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ favorite: !note.favorite })
@@ -98,7 +98,7 @@ const Notes = () => {
   // 4. Note delete (DELETE)
   const deleteNote = async (id) => {
     try {
-      await autoFetch(`${API_URL}/${id}`, { method: "DELETE" });
+      await authFetch(`${API_URL}/${id}`, { method: "DELETE" });
       setNotes((prev) => prev.filter((note) => note._id !== id));
     } catch (err) {
       console.error("Error deleting note:", err);

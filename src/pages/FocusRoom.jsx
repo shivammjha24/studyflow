@@ -17,7 +17,7 @@ const FocusRoom = () => {
   useEffect(() => {
     const fetchFocusStats = async () => {
       try {
-        const res = await autoFetch(API_URL);
+        const res = await authFetch(API_URL);
         const data = await res.json();
         setTodayMinutes(data.todayMinutes || 0);
       } catch (err) {
@@ -30,7 +30,7 @@ const FocusRoom = () => {
   // 2. Completed session MongoDB mein save karein
   const saveFocusSession = async (mins) => {
     try {
-      const res = await autoFetch(API_URL, {
+      const res = await authFetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

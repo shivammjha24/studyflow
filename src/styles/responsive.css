@@ -1,132 +1,132 @@
 /* ============================================
    StudyFlow Global Responsive Styles
+   Pocket PA Mobile Arrangement + Light Theme
    ============================================ */
 
-/* Tablets & Small Laptops (max-width: 1024px) */
 @media (max-width: 1024px) {
-  .stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .prep-grid {
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-charts,
+  .dashboard-sections,
+  .settings-grid { grid-template-columns: 1fr; }
+  .notes-container.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .planner-form { grid-template-columns: 1fr 1fr; }
 }
 
-/* Mobile Devices (max-width: 768px) */
 @media (max-width: 768px) {
-  /* 1. Main Layout: Remove desktop sidebar margin */
   .main-content {
     margin-left: 0 !important;
-    padding: 18px 14px 92px !important; /* Bottom nav bar space */
-  }
-
-  .main-content h1 {
-    font-size: 22px;
-  }
-
-  /* 2. Sidebar -> Sleek Bottom Navigation Bar */
-  .sidebar {
     width: 100% !important;
-    height: auto !important;
-    top: auto !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    padding: 8px 10px !important;
-    flex-direction: row !important;
-    align-items: center;
-    justify-content: space-around;
-    z-index: 1000;
-    border-top: 1px solid rgba(52, 211, 153, 0.2);
+    padding: 12px 14px 36px !important;
   }
 
-  .sidebar-logo,
-  .sidebar-label {
+  /* 1. Clean Top Bar (Pocket PA style) */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+    gap: 10px;
+  }
+
+  .header-title p,
+  .search-box,
+  .profile-info {
     display: none !important;
   }
 
-  .sidebar-menu {
-    flex-direction: row !important;
-    align-items: center;
-    justify-content: space-around;
-    width: 100%;
-    gap: 4px !important;
-    overflow-x: auto;
-  }
-
-  .sidebar-link {
-    flex-direction: column;
-    gap: 4px !important;
-    padding: 8px 10px !important;
-    font-size: 11px !important;
-    white-space: nowrap;
-  }
-
-  .sidebar-bottom {
-    margin-top: 0 !important;
-  }
-
-  /* 3. Header */
-  .header {
-    flex-direction: column;
-    align-items: flex-start !important;
-    gap: 14px;
-    margin-bottom: 22px !important;
+  .header-title h2 {
+    font-size: 18px;
+    font-weight: 800;
   }
 
   .header-actions {
-    width: 100%;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
   }
 
-  .search-box {
-    width: 100% !important;
-    order: 3;
+  .profile {
+    padding: 3px;
   }
 
-  /* 4. Forms & Grids */
-  .prep-form,
-  .add-task-form {
-    grid-template-columns: 1fr !important;
-  }
-
-  .tasks-controls {
-    flex-direction: column;
-    align-items: stretch !important;
-  }
-
-  .upcoming-exam-card {
-    flex-direction: column;
-    align-items: flex-start !important;
-    gap: 16px;
-  }
-}
-
-/* Small Phones (max-width: 600px) */
-@media (max-width: 600px) {
+  /* 2. Pocket PA Style Stat Cards:
+        First card full-width hero, next cards 2-column grid */
   .stats-grid {
-    grid-template-columns: 1fr !important;
-    gap: 14px;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
   }
 
   .stat-card {
     padding: 16px !important;
+    border-radius: 18px !important;
+  }
+
+  .stat-card:first-child {
+    grid-column: 1 / -1;
+    padding: 20px !important;
+  }
+
+  .stat-card:first-child h2 {
+    font-size: 36px !important;
   }
 
   .stat-card h2 {
-    font-size: 23px !important;
+    font-size: 22px !important;
   }
 
+  /* 3. Single column sections so charts/lists never squeeze */
+  .dashboard-sections,
+  .dashboard-charts,
+  .settings-grid,
+  .notes-container.grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .overview-card,
+  .chart-card,
+  .settings-card {
+    padding: 18px !important;
+    border-radius: 18px !important;
+  }
+
+  .add-task-form,
+  .prep-form,
+  .planner-form,
+  .note-form-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .task-search,
+  .notes-search {
+    width: 100% !important;
+  }
+
+  .upcoming-exam {
+    padding: 20px;
+    border-radius: 18px;
+  }
+
+  .upcoming-exam .exam-countdown h1 {
+    font-size: 38px;
+  }
+}
+
+@media (max-width: 520px) {
   .task-row {
     flex-direction: column;
-    align-items: flex-start !important;
-    gap: 10px;
+    align-items: flex-start;
   }
 
   .task-meta {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .focus-timer {
+    font-size: 48px;
   }
 }
