@@ -1,180 +1,138 @@
-import { useState, useEffect } from "react";
-import {
-  BrowserRouter as Router,
-  Routes,
-  Route,
-  Navigate,
-  useLocation,
-} from "react-router-dom";
+import { useState } from "react";
+import { GraduationCap, Mail, Lock, User } from "lucide-react";
+import "../styles/Auth.css";
 
-import Sidebar from "./components/Sidebar";
-import Header from "./components/Header";
+const API_URL = `${import.meta.env.VITE_API_URL}/api/auth`;
 
-import Dashboard from "./pages/Dashboard";
-import Tasks from "./pages/Tasks";
-import Notes from "./pages/Notes";
-import Preparation from "./pages/Preparation";
-import FocusRoom from "./pages/FocusRoom";
-import StudyPlanner from "./pages/StudyPlanner";
-import Settings from "./pages/Settings";
-import Auth from "./pages/Auth";
-import Syllabus from "./pages/Syllabus";
+const Auth = ({ onAuthSuccess }) => {
+  const [isLogin, setIsLogin] = useState(true);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-import "./App.css";
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
 
-// Page ke hisaab se dynamic Header title/subtitle
-const PAGE_META = {
-  "/": {
-    title: "Dashboard",
-    subtitle: "Overview of your tasks, notes, and study progress",
-  },
-  "/planner": {
-    title: "Study Planner",
-    subtitle: "Schedule your daily and weekly study blocks",
-  },
-  "/tasks": {
-    title: "Tasks",
-    subtitle: "Manage your daily assignments and deadlines",
-  },
-  "/syllabus": {
-    title: "Syllabus",
-    subtitle: "Track subject, chapter, and topic completion",
-  },
-  "/preparation": {
-    title: "Preparation",
-    subtitle: "Track syllabus completion and upcoming exams",
-  },
-  "/focus": {
-    title: "Focus Room",
-    subtitle: "Stay distraction-free with Pomodoro sessions",
-  },
-  "/notes": {
-    title: "Notes",
-    subtitle: "Organize quick study notes and revision guides",
-  },
-  "/settings": {
-    title: "Settings",
-    subtitle: "Manage your profile, password, and preferences",
-  },
-};
+    const endpoint = isLogin ? "/login" : "/register";
+    const body = isLogin ? { email, password } : { name, email, password };
 
-function AppLayout({ user, setUser, onLogout }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const location = useLocation();
+    try {
+      const res = await fetch(`${API_URL}${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
 
-  // Route change hone par mobile sidebar auto-close ho jaye
-  useEffect(() => {
-    setSidebarOpen(false);
-  }, [location.pathname]);
+      const data = await res.json();
 
-  const currentMeta = PAGE_META[location.pathname] || PAGE_META["/"];
+      if (!res.ok) {
+        setError(data.error || "Something went wrong");
+        return;
+      }
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      if (typeof onAuthSuccess === "function") {
+        onAuthSuccess(data.token, data.user);
+      } else {
+        window.location.href = "/";
+      }
+    } catch (err) {
+      console.error("Auth error:", err);
+      setError("Unable to connect to the server. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <div className="app-layout">
-      <Sidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        user={user}
-        onLogout={onLogout}
-      />
+    <div className="auth-page">
+      <div className="auth-card">
+        <div className="auth-brand">
+          <GraduationCap size={32} className="auth-logo-icon" />
+          <h1>StudyFlow</h1>
+        </div>
 
-      <main className="main-content">
-        <Header
-          title={currentMeta.title}
-          subtitle={currentMeta.subtitle}
-          user={user}
-          onMenuClick={() => setSidebarOpen(true)}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-        />
+        <p className="auth-subtitle">
+          {isLogin
+            ? "Welcome back! Login to continue studying."
+            : "Create your account to track your study goals."}
+        </p>
 
-        <Routes>
-          <Route path="/" element={<Dashboard user={user} />} />
-          <Route path="/planner" element={<StudyPlanner />} />
-          <Route
-            path="/tasks"
-            element={<Tasks searchQuery={searchQuery} />}
-          />
-          <Route path="/syllabus" element={<Syllabus />} />
-          <Route path="/preparation" element={<Preparation />} />
-          <Route path="/focus" element={<FocusRoom />} />
-          <Route
-            path="/notes"
-            element={<Notes searchQuery={searchQuery} />}
-          />
-          <Route
-            path="/settings"
-            element={
-              <Settings
-                user={user}
-                setUser={setUser}
-                onLogout={onLogout}
+        <div className="auth-tabs">
+          <button
+            type="button"
+            className={isLogin ? "active" : ""}
+            onClick={() => {
+              setIsLogin(true);
+              setError("");
+            }}
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            className={!isLogin ? "active" : ""}
+            onClick={() => {
+              setIsLogin(false);
+              setError("");
+            }}
+          >
+            Sign Up
+          </button>
+        </div>
+
+        <form className="auth-form" onSubmit={handleSubmit}>
+          {!isLogin && (
+            <div className="input-group">
+              <User size={18} />
+              <input
+                type="text"
+                placeholder="Full Name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
               />
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
+            </div>
+          )}
+
+          <div className="input-group">
+            <Mail size={18} />
+            <input
+              type="email"
+              placeholder="Email Address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="input-group">
+            <Lock size={18} />
+            <input
+              type="password"
+              placeholder="Password (min 6 characters)"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              minLength={6}
+              required
+            />
+          </div>
+
+          {error && <p className="auth-error">{error}</p>}
+
+          <button type="submit" className="auth-submit-btn" disabled={loading}>
+            {loading ? "Please wait..." : isLogin ? "Login" : "Create Account"}
+          </button>
+        </form>
+      </div>
     </div>
   );
-}
+};
 
-function App() {
-  const [token, setToken] = useState(() => localStorage.getItem("token"));
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem("user");
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
-
-  const handleAuthSuccess = (newToken, newUser) => {
-    localStorage.setItem("token", newToken);
-    localStorage.setItem("user", JSON.stringify(newUser));
-    setToken(newToken);
-    setUser(newUser);
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setToken(null);
-    setUser(null);
-  };
-
-  return (
-    <Router>
-      <Routes>
-        <Route
-          path="/auth"
-          element={
-            token ? (
-              <Navigate to="/" replace />
-            ) : (
-              <Auth onAuthSuccess={handleAuthSuccess} />
-            )
-          }
-        />
-        <Route
-          path="/*"
-          element={
-            token ? (
-              <AppLayout
-                user={user}
-                setUser={setUser}
-                onLogout={handleLogout}
-              />
-            ) : (
-              <Navigate to="/auth" replace />
-            )
-          }
-        />
-      </Routes>
-    </Router>
-  );
-}
-
-export default App;
+export default Auth;
