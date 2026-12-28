@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { authFetch } from "../utils/api";
 import "../styles/Syllabus.css";
+import PageHeader from "../components/PageHeader";
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api/syllabus`;
 

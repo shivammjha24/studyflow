@@ -1,0 +1,121 @@
+.sf-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  margin-bottom: 18px;
+  border: 1px solid transparent;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  flex-wrap: wrap;
+}
+
+.sf-page-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sf-page-header-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+}
+
+.sf-page-header-text {
+  min-width: 0;
+}
+
+.sf-page-header-text h2 {
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 3px 0;
+  line-height: 1.2;
+}
+
+.sf-page-header-text p {
+  font-size: 13px;
+  font-weight: 500;
+  color: #475569;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.sf-page-header-action {
+  flex-shrink: 0;
+}
+
+/* Themes */
+.sf-page-header.theme-indigo {
+  background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+  border-color: #c7d2fe;
+}
+.sf-page-header.theme-indigo .sf-page-header-icon {
+  color: #4f46e5;
+}
+
+.sf-page-header.theme-emerald {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border-color: #a7f3d0;
+}
+.sf-page-header.theme-emerald .sf-page-header-icon {
+  color: #059669;
+}
+
+.sf-page-header.theme-amber {
+  background: linear-gradient(135deg, #fefce8 0%, #fef3c7 100%);
+  border-color: #fde68a;
+}
+.sf-page-header.theme-amber .sf-page-header-icon {
+  color: #d97706;
+}
+
+.sf-page-header.theme-rose {
+  background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+  border-color: #fecdd3;
+}
+.sf-page-header.theme-rose .sf-page-header-icon {
+  color: #e11d48;
+}
+
+/* Mobile View */
+@media (max-width: 600px) {
+  .sf-page-header {
+    padding: 15px;
+    border-radius: 16px;
+    gap: 12px;
+  }
+
+  .sf-page-header-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .sf-page-header-text h2 {
+    font-size: 19px;
+  }
+
+  .sf-page-header-text p {
+    font-size: 12.5px;
+  }
+
+  .sf-page-header-action {
+    width: 100%;
+  }
+
+  .sf-page-header-action button {
+    width: 100%;
+    justify-content: center;
+  }
+}

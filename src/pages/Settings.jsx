@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { User, Lock, LogOut, CheckCircle2, Camera, Trash2, X } from "lucide-react";
 import "../styles/Settings.css";
+import PageHeader from "../components/PageHeader";
 
 const AVATAR_KEY = "studyflow_profile_avatar_v1";
 const API_URL = `${import.meta.env.VITE_API_URL}/api/auth`;

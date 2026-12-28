@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import "../styles/Notes.css";
+import PageHeader from "../components/PageHeader";
 import { authFetch } from "../utils/api";
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api/notes`;

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import "../styles/Tasks.css";
 import { authFetch } from "../utils/api";
+import PageHeader from "../components/PageHeader";
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api/tasks`;
 

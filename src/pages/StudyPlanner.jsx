@@ -14,6 +14,7 @@ import {
   Check,
 } from "lucide-react";
 import { authFetch } from "../utils/api";
+import PageHeader from "../components/PageHeader";
 import "../styles/StudyPlanner.css";
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api/routine`;
