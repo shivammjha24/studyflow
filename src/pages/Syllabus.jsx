@@ -17,6 +17,7 @@ const Syllabus = () => {
   const [loading, setLoading] = useState(true);
   const [newSubject, setNewSubject] = useState("");
   const [expanded, setExpanded] = useState({});
+  const [expandedChapters, setExpandedChapters] = useState({});
   const [chapterInputs, setChapterInputs] = useState({});
   const [topicInputs, setTopicInputs] = useState({});
 
@@ -78,6 +79,12 @@ const Syllabus = () => {
     if (res.ok) {
       updateSubjectInState(updated);
       setChapterInputs((prev) => ({ ...prev, [subjectId]: "" }));
+
+      // Naya added chapter automatically open kar dein
+      const lastChapter = updated.chapters?.[updated.chapters.length - 1];
+      if (lastChapter?._id) {
+        setExpandedChapters((prev) => ({ ...prev, [lastChapter._id]: true }));
+      }
     }
   };
 
@@ -232,66 +239,108 @@ const Syllabus = () => {
                     {(sub.chapters || []).length === 0 ? (
                       <p className="syllabus-muted">No chapters yet.</p>
                     ) : (
-                      sub.chapters.map((ch) => (
-                        <div className="syllabus-chapter-box" key={ch._id}>
-                          <div className="syllabus-chapter-head">
-                            <h4>{ch.name}</h4>
-                            <button
-                              type="button"
-                              className="syllabus-icon-del"
-                              onClick={() => handleDeleteChapter(sub._id, ch._id)}
-                              title="Delete chapter"
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
+                      sub.chapters.map((ch) => {
+                        const isChapterOpen = Boolean(expandedChapters[ch._id]);
+                        const chapterTotal = (ch.topics || []).length;
+                        const chapterDone = (ch.topics || []).filter((t) => t.completed).length;
 
-                          <div className="syllabus-topics-list">
-                            {(ch.topics || []).map((t) => (
-                              <div
-                                key={t._id}
-                                className={`syllabus-topic-row ${t.completed ? "done" : ""}`}
-                              >
-                                <button
-                                  type="button"
-                                  className={`syllabus-check-btn ${t.completed ? "checked" : ""}`}
-                                  onClick={() => handleToggleTopic(sub._id, ch._id, t._id)}
-                                >
-                                  {t.completed && <Check size={13} />}
-                                </button>
-                                <span>{t.name}</span>
-                                <button
-                                  type="button"
-                                  className="syllabus-icon-del small"
-                                  onClick={() => handleDeleteTopic(sub._id, ch._id, t._id)}
-                                >
-                                  <Trash2 size={13} />
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-
-                          <form
-                            className="syllabus-inline-form topic"
-                            onSubmit={(e) => handleAddTopic(e, sub._id, ch._id)}
-                          >
-                            <input
-                              type="text"
-                              placeholder="Add topic name..."
-                              value={topicInputs[ch._id] || ""}
-                              onChange={(e) =>
-                                setTopicInputs((prev) => ({
+                        return (
+                          <div className="syllabus-chapter-box" key={ch._id}>
+                            <div
+                              className="syllabus-chapter-head"
+                              onClick={() =>
+                                setExpandedChapters((prev) => ({
                                   ...prev,
-                                  [ch._id]: e.target.value,
+                                  [ch._id]: !prev[ch._id],
                                 }))
                               }
-                            />
-                            <button type="submit">
-                              <Plus size={14} /> Topic
-                            </button>
-                          </form>
-                        </div>
-                      ))
+                              style={{ cursor: "pointer", userSelect: "none" }}
+                            >
+                              <div
+                                style={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: "8px",
+                                  minWidth: 0,
+                                }}
+                              >
+                                {isChapterOpen ? (
+                                  <ChevronDown size={16} />
+                                ) : (
+                                  <ChevronRight size={16} />
+                                )}
+                                <div style={{ minWidth: 0 }}>
+                                  <h4 style={{ margin: 0 }}>{ch.name}</h4>
+                                  <span style={{ fontSize: "12px", color: "#64748B" }}>
+                                    {chapterDone}/{chapterTotal} topics
+                                  </span>
+                                </div>
+                              </div>
+
+                              <button
+                                type="button"
+                                className="syllabus-icon-del"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeleteChapter(sub._id, ch._id);
+                                }}
+                                title="Delete chapter"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+
+                            {isChapterOpen && (
+                              <>
+                                <div className="syllabus-topics-list">
+                                  {(ch.topics || []).map((t) => (
+                                    <div
+                                      key={t._id}
+                                      className={`syllabus-topic-row ${t.completed ? "done" : ""}`}
+                                    >
+                                      <button
+                                        type="button"
+                                        className={`syllabus-check-btn ${t.completed ? "checked" : ""}`}
+                                        onClick={() => handleToggleTopic(sub._id, ch._id, t._id)}
+                                      >
+                                        {t.completed && <Check size={13} />}
+                                      </button>
+                                      <span>{t.name}</span>
+                                      <button
+                                        type="button"
+                                        className="syllabus-icon-del small"
+                                        onClick={() => handleDeleteTopic(sub._id, ch._id, t._id)}
+                                      >
+                                        <Trash2 size={13} />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+
+                                <form
+                                  className="syllabus-inline-form topic"
+                                  onSubmit={(e) => handleAddTopic(e, sub._id, ch._id)}
+                                >
+                                  <input
+                                    type="text"
+                                    placeholder="Add topic name..."
+                                    value={topicInputs[ch._id] || ""}
+                                    onChange={(e) =>
+                                      setTopicInputs((prev) => ({
+                                        ...prev,
+                                        [ch._id]: e.target.value,
+                                      }))
+                                    }
+                                  />
+                                  <button type="submit">
+                                    <Plus size={14} /> Topic
+                                  </button>
+                                </form>
+                              </>
+                            )}
+                          </div>
+                        );
+                      })
                     )}
                   </div>
                 )}

@@ -82,7 +82,8 @@
   gap: 12px;
 }
 
-.syllabus-inline-form { display: flex; gap: 8px; }
+.syllabus-inline-form { display: flex; gap: 8px;width: 100%;
+  box-sizing: border-box; }
 .syllabus-inline-form input {
   flex: 1;
   padding: 8px 12px;
@@ -90,6 +91,7 @@
   border: 1px solid #CBD5E1;
   background: #FFFFFF;
   font-size: 13px;
+  min-width: 0;
   outline: none;
 }
 .syllabus-inline-form button {
@@ -104,6 +106,8 @@
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .syllabus-chapter-box {
