@@ -212,21 +212,22 @@ const StudyPlanner = () => {
 
   return (
     <div className="planner-page">
-      <div className="planner-header">
-        <div>
-          <h2>Weekly Study Routine</h2>
-          <p>Set your fixed Monday–Sunday timetable synced with MongoDB</p>
-        </div>
-
-        <button
-          type="button"
-          className={`notif-enable-btn ${notifPerm === "granted" ? "enabled" : ""}`}
-          onClick={requestNotifPermission}
-        >
-          {notifPerm === "granted" ? <BellRing size={16} /> : <Bell size={16} />}
-          {notifPerm === "granted" ? "Alerts Active" : "Enable Notifications"}
-        </button>
-      </div>
+      <PageHeader
+        icon={CalendarDays}
+        title="Weekly Study Routine"
+        subtitle="Set your fixed Monday–Sunday timetable synced with MongoDB"
+        theme="indigo"
+        action={
+          <button
+            type="button"
+            className={`notif-enable-btn ${notifPerm === "granted" ? "enabled" : ""}`}
+            onClick={requestNotifPermission}
+          >
+            {notifPerm === "granted" ? <BellRing size={16} /> : <Bell size={16} />}
+            {notifPerm === "granted" ? "Alerts Active" : "Enable Notifications"}
+          </button>
+        }
+      />
 
       <div className="day-tabs">
         {DAYS.map((day) => {

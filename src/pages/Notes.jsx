@@ -199,21 +199,22 @@ const Notes = () => {
   return (
     <div className="notes-page">
       {/* Header */}
-      <div className="notes-header">
-        <div>
-          <h2>My Notes</h2>
-          <p>Save PDFs, handwritten images, formulas, and quick revision points</p>
-        </div>
-
-        <button
-          type="button"
-          className="add-note-btn"
-          onClick={() => setShowForm((prev) => !prev)}
-        >
-          <Plus size={18} />
-          {showForm ? "Close" : "New Note"}
-        </button>
-      </div>
+      <PageHeader
+        icon={FileText}
+        title="My Notes"
+        subtitle="Save PDFs, handwritten images, formulas, and quick revision points"
+        theme="amber"
+        action={
+          <button
+            type="button"
+            className="add-note-btn"
+            onClick={() => setShowForm((prev) => !prev)}
+          >
+            <Plus size={18} />
+            {showForm ? "Close" : "New Note"}
+          </button>
+        }
+      />
 
       {/* Add Note Form */}
       {showForm && (

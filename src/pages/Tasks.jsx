@@ -5,7 +5,8 @@ import {
   CheckCircle2,
   Circle,
   Trash2,
-  Calendar
+  Calendar,
+  CheckSquare
 } from "lucide-react";
 import "../styles/Tasks.css";
 import { authFetch } from "../utils/api";
@@ -121,18 +122,20 @@ const Tasks = () => {
   return (
     <div className="tasks-page">
       {/* Header & Stats */}
-      <div className="tasks-header">
-        <div>
-          <h2>My Tasks</h2>
-          <p>Organize your daily study goals and track progress</p>
-        </div>
-
-        <div className="tasks-stats">
-          <span>Total: <strong>{tasks.length}</strong></span>
-          <span>Pending: <strong>{pendingCount}</strong></span>
-          <span>Done: <strong>{completedCount}</strong></span>
-        </div>
-      </div>
+      {/* Header & Stats */}
+      <PageHeader
+        icon={CheckSquare}
+        title="My Tasks"
+        subtitle="Organize your daily study goals and track progress"
+        theme="indigo"
+        action={
+          <div className="tasks-stats">
+            <span>Total: <strong>{tasks.length}</strong></span>
+            <span>Pending: <strong>{pendingCount}</strong></span>
+            <span>Done: <strong>{completedCount}</strong></span>
+          </div>
+        }
+      />
 
       {/* Add Task Form */}
       <form className="add-task-form" onSubmit={handleAddTask}>

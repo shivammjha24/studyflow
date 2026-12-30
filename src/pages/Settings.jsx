@@ -1,5 +1,14 @@
 import { useState, useRef } from "react";
-import { User, Lock, LogOut, CheckCircle2, Camera, Trash2, X } from "lucide-react";
+import {
+  User,
+  Lock,
+  LogOut,
+  CheckCircle2,
+  Camera,
+  Trash2,
+  X,
+  Settings as SettingsIcon,
+} from "lucide-react";
 import "../styles/Settings.css";
 import PageHeader from "../components/PageHeader";
 
@@ -127,10 +136,12 @@ const Settings = ({ user, setUser, onLogout }) => {
 
   return (
     <div className="settings-page">
-      <div className="settings-header">
-        <h2>Settings</h2>
-        <p>Manage your profile, account security, and preferences</p>
-      </div>
+      <PageHeader
+        icon={SettingsIcon}
+        title="Settings"
+        subtitle="Manage your profile, account security, and preferences"
+        theme="indigo"
+      />
 
       <div className="settings-grid">
         {/* Profile Card */}

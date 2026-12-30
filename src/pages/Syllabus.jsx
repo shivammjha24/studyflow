@@ -148,12 +148,12 @@ const Syllabus = () => {
 
   return (
     <div className="syllabus-page">
-      <div className="syllabus-header">
-        <div>
-          <h2>Syllabus Tracker</h2>
-          <p>Track Subject &rarr; Chapter &rarr; Topic completion synced with MongoDB</p>
-        </div>
-      </div>
+      <PageHeader
+        icon={BookMarked}
+        title="Syllabus Tracker"
+        subtitle="Track Subject → Chapter → Topic completion synced with MongoDB"
+        theme="emerald"
+      />
 
       <form className="syllabus-add-subject" onSubmit={handleAddSubject}>
         <input

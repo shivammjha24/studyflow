@@ -9,7 +9,8 @@ import {
   CheckCircle2,
   Circle,
   RotateCcw,
-  FolderOpen
+  FolderOpen,
+  Target,
 } from "lucide-react";
 import "../styles/Preparation.css";
 import { authFetch } from "../utils/api";
@@ -119,8 +120,8 @@ const Preparation = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           totalTopics: Math.max(total, 1),
-          completedTopics: done
-        })
+          completedTopics: done,
+        }),
       });
       const updated = await res.json();
       if (res.ok) {
@@ -138,7 +139,8 @@ const Preparation = () => {
     e.preventDefault();
     if (!name.trim() || !examDate) return;
 
-    const secNum = Number(sectionCount) > 0 ? Math.min(Number(sectionCount), 20) : 0;
+    const secNum =
+      Number(sectionCount) > 0 ? Math.min(Number(sectionCount), 20) : 0;
 
     try {
       const res = await authFetch(API_URL, {
@@ -148,8 +150,8 @@ const Preparation = () => {
           name: name.trim(),
           examDate,
           totalTopics: 1,
-          completedTopics: 0
-        })
+          completedTopics: 0,
+        }),
       });
       const savedSubject = await res.json();
 
@@ -157,7 +159,7 @@ const Preparation = () => {
         const initialSections = Array.from({ length: secNum }, (_, idx) => ({
           id: `${Date.now()}-s-${idx}`,
           name: `Module ${idx + 1}`,
-          topics: []
+          topics: [],
         }));
         const nextMap = { ...structureMap, [savedSubject._id]: initialSections };
         saveStructure(nextMap);
@@ -196,7 +198,10 @@ const Preparation = () => {
     const current = structureMap[subjectId] || [];
     const nextMap = {
       ...structureMap,
-      [subjectId]: [...current, { id: Date.now().toString(), name: title, topics: [] }]
+      [subjectId]: [
+        ...current,
+        { id: Date.now().toString(), name: title, topics: [] },
+      ],
     };
     saveStructure(nextMap);
     setNewSectionName((prev) => ({ ...prev, [subjectId]: "" }));
@@ -206,7 +211,7 @@ const Preparation = () => {
     const current = structureMap[subjectId] || [];
     const nextMap = {
       ...structureMap,
-      [subjectId]: current.filter((sec) => sec.id !== sectionId)
+      [subjectId]: current.filter((sec) => sec.id !== sectionId),
     };
     saveStructure(nextMap);
     await syncSubjectProgress(subjectId, nextMap);
@@ -227,11 +232,11 @@ const Preparation = () => {
               ...sec,
               topics: [
                 ...(sec.topics || []),
-                { id: Date.now().toString(), title, done: false }
-              ]
+                { id: Date.now().toString(), title, done: false },
+              ],
             }
           : sec
-      )
+      ),
     };
     saveStructure(nextMap);
     setNewTopicName((prev) => ({ ...prev, [key]: "" }));
@@ -248,10 +253,10 @@ const Preparation = () => {
               ...sec,
               topics: (sec.topics || []).map((t) =>
                 t.id === topicId ? { ...t, done: !t.done } : t
-              )
+              ),
             }
           : sec
-      )
+      ),
     };
     saveStructure(nextMap);
     await syncSubjectProgress(subjectId, nextMap);
@@ -265,7 +270,7 @@ const Preparation = () => {
         sec.id === sectionId
           ? { ...sec, topics: (sec.topics || []).filter((t) => t.id !== topicId) }
           : sec
-      )
+      ),
     };
     saveStructure(nextMap);
     await syncSubjectProgress(subjectId, nextMap);
@@ -280,7 +285,7 @@ const Preparation = () => {
       subjectName: revSubject.trim() || "General",
       topicTitle: revTopic.trim(),
       done: false,
-      count: 0
+      count: 0,
     };
     saveRevisions([item, ...revisions]);
     setRevTopic("");
@@ -305,36 +310,40 @@ const Preparation = () => {
   };
 
   const revDoneCount = revisions.filter((r) => r.done).length;
-  const revPercent = revisions.length === 0 ? 0 : Math.round((revDoneCount / revisions.length) * 100);
+  const revPercent =
+    revisions.length === 0
+      ? 0
+      : Math.round((revDoneCount / revisions.length) * 100);
 
   return (
     <div className="preparation-page">
       {/* Header + Tabs */}
-      <div className="prep-top-bar">
-        <div className="prep-header">
-          <h2>Exam Preparation</h2>
-          <p>Tap any subject to expand modules/chapters &amp; topics</p>
-        </div>
-
-        <div className="prep-tabs">
-          <button
-            type="button"
-            className={activeTab === "syllabus" ? "active" : ""}
-            onClick={() => setActiveTab("syllabus")}
-          >
-            <BookOpen size={16} />
-            Syllabus
-          </button>
-          <button
-            type="button"
-            className={activeTab === "revision" ? "active" : ""}
-            onClick={() => setActiveTab("revision")}
-          >
-            <RotateCcw size={16} />
-            Revision ({revDoneCount}/{revisions.length})
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        icon={Target}
+        title="Exam Preparation"
+        subtitle="Tap any subject to expand modules/chapters & topics"
+        theme="amber"
+        action={
+          <div className="prep-tabs">
+            <button
+              type="button"
+              className={activeTab === "syllabus" ? "active" : ""}
+              onClick={() => setActiveTab("syllabus")}
+            >
+              <BookOpen size={16} />
+              Syllabus
+            </button>
+            <button
+              type="button"
+              className={activeTab === "revision" ? "active" : ""}
+              onClick={() => setActiveTab("revision")}
+            >
+              <RotateCcw size={16} />
+              Revision ({revDoneCount}/{revisions.length})
+            </button>
+          </div>
+        }
+      />
 
       {/* SYLLABUS TAB */}
       {activeTab === "syllabus" && (
@@ -370,7 +379,9 @@ const Preparation = () => {
           {loading ? (
             <p className="empty-prep">Loading subjects...</p>
           ) : subjects.length === 0 ? (
-            <p className="empty-prep">No subjects added yet. Add your first subject!</p>
+            <p className="empty-prep">
+              No subjects added yet. Add your first subject!
+            </p>
           ) : (
             <div className="prep-accordion-list">
               {subjects.map((subject) => {
@@ -379,14 +390,17 @@ const Preparation = () => {
                 const sections = structureMap[subject._id] || [];
 
                 return (
-                  <article className={`prep-accordion-card ${isOpen ? "open" : ""}`} key={subject._id}>
+                  <article
+                    className={`prep-accordion-card ${isOpen ? "open" : ""}`}
+                    key={subject._id}
+                  >
                     {/* CHUNKY, CLEAR COMPACT HEADER */}
                     <div
                       className="prep-compact-header"
                       onClick={() =>
                         setExpandedSubjects((prev) => ({
                           ...prev,
-                          [subject._id]: !prev[subject._id]
+                          [subject._id]: !prev[subject._id],
                         }))
                       }
                       role="button"
@@ -395,7 +409,7 @@ const Preparation = () => {
                         if (e.key === "Enter") {
                           setExpandedSubjects((prev) => ({
                             ...prev,
-                            [subject._id]: !prev[subject._id]
+                            [subject._id]: !prev[subject._id],
                           }));
                         }
                       }}
@@ -409,7 +423,8 @@ const Preparation = () => {
                         </div>
                         <span className="compact-date">
                           <Calendar size={14} /> Exam: {subject.examDate}
-                          {stats.sectionCount > 0 && ` • ${stats.sectionCount} Chapters`}
+                          {stats.sectionCount > 0 &&
+                            ` • ${stats.sectionCount} Chapters`}
                         </span>
                       </div>
 
@@ -440,7 +455,11 @@ const Preparation = () => {
                         </button>
 
                         <span className="compact-chevron">
-                          {isOpen ? <ChevronUp size={22} /> : <ChevronDown size={22} />}
+                          {isOpen ? (
+                            <ChevronUp size={22} />
+                          ) : (
+                            <ChevronDown size={22} />
+                          )}
                         </span>
                       </div>
                     </div>
@@ -459,7 +478,7 @@ const Preparation = () => {
                                 onClick={() =>
                                   setExpandedSections((prev) => ({
                                     ...prev,
-                                    [sec.id]: !secOpen
+                                    [sec.id]: !secOpen,
                                   }))
                                 }
                               >
@@ -478,7 +497,11 @@ const Preparation = () => {
                                   >
                                     <Trash2 size={14} />
                                   </button>
-                                  {secOpen ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
+                                  {secOpen ? (
+                                    <ChevronUp size={17} />
+                                  ) : (
+                                    <ChevronDown size={17} />
+                                  )}
                                 </div>
                               </div>
 
@@ -491,15 +514,29 @@ const Preparation = () => {
                                           type="button"
                                           className="topic-toggle-btn"
                                           onClick={() =>
-                                            handleToggleTopic(subject._id, sec.id, topic.id)
+                                            handleToggleTopic(
+                                              subject._id,
+                                              sec.id,
+                                              topic.id
+                                            )
                                           }
                                         >
                                           {topic.done ? (
-                                            <CheckCircle2 size={18} className="topic-check-done" />
+                                            <CheckCircle2
+                                              size={18}
+                                              className="topic-check-done"
+                                            />
                                           ) : (
-                                            <Circle size={18} className="topic-check-pending" />
+                                            <Circle
+                                              size={18}
+                                              className="topic-check-pending"
+                                            />
                                           )}
-                                          <span className={topic.done ? "topic-done-text" : ""}>
+                                          <span
+                                            className={
+                                              topic.done ? "topic-done-text" : ""
+                                            }
+                                          >
                                             {topic.title}
                                           </span>
                                         </button>
@@ -507,7 +544,11 @@ const Preparation = () => {
                                           type="button"
                                           className="tiny-del-btn"
                                           onClick={() =>
-                                            handleDeleteTopic(subject._id, sec.id, topic.id)
+                                            handleDeleteTopic(
+                                              subject._id,
+                                              sec.id,
+                                              topic.id
+                                            )
                                           }
                                         >
                                           <Trash2 size={14} />
@@ -524,7 +565,7 @@ const Preparation = () => {
                                       onChange={(e) =>
                                         setNewTopicName((prev) => ({
                                           ...prev,
-                                          [topKey]: e.target.value
+                                          [topKey]: e.target.value,
                                         }))
                                       }
                                       onKeyDown={(e) => {
@@ -536,7 +577,9 @@ const Preparation = () => {
                                     />
                                     <button
                                       type="button"
-                                      onClick={() => handleAddTopic(subject._id, sec.id)}
+                                      onClick={() =>
+                                        handleAddTopic(subject._id, sec.id)
+                                      }
                                     >
                                       Add
                                     </button>
@@ -556,7 +599,7 @@ const Preparation = () => {
                             onChange={(e) =>
                               setNewSectionName((prev) => ({
                                 ...prev,
-                                [subject._id]: e.target.value
+                                [subject._id]: e.target.value,
                               }))
                             }
                             onKeyDown={(e) => {
@@ -588,7 +631,9 @@ const Preparation = () => {
         <div className="revision-section">
           <div className="revision-stats-bar">
             <div>
-              <strong>{revDoneCount} / {revisions.length} Revised</strong>
+              <strong>
+                {revDoneCount} / {revisions.length} Revised
+              </strong>
               <p>Track what to revise &amp; how many times you revised it</p>
             </div>
             <span className="rev-percent-pill">{revPercent}% Done</span>
@@ -615,7 +660,9 @@ const Preparation = () => {
           </form>
 
           {revisions.length === 0 ? (
-            <p className="empty-prep">No revision items yet. Add topics you want to revise!</p>
+            <p className="empty-prep">
+              No revision items yet. Add topics you want to revise!
+            </p>
           ) : (
             <div className="revision-list">
               {revisions.map((item) => (
@@ -632,7 +679,11 @@ const Preparation = () => {
                     )}
                     <div>
                       <span className="rev-sub-tag">{item.subjectName}</span>
-                      <p className={item.done ? "topic-done-text" : "rev-topic-text"}>
+                      <p
+                        className={
+                          item.done ? "topic-done-text" : "rev-topic-text"
+                        }
+                      >
                         {item.topicTitle}
                       </p>
                     </div>

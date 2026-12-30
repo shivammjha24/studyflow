@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { Play, Pause, RotateCcw, CheckCircle2, Clock } from "lucide-react";
+import { Play, Pause, RotateCcw, CheckCircle2, Clock, Timer } from "lucide-react";
 import "../styles/FocusRoom.css";
 import { authFetch } from "../utils/api";
 import PageHeader from "../components/PageHeader";
@@ -107,19 +107,22 @@ const FocusRoom = () => {
 
   return (
     <div className="focus-page">
-      <div className="focus-header">
-        <h2>Focus Room</h2>
-        <p>Stay distraction-free with Pomodoro sessions synced to your Dashboard</p>
-      </div>
+      <PageHeader
+        icon={Timer}
+        title="Focus Room"
+        subtitle="Stay distraction-free with Pomodoro sessions synced to your Dashboard"
+        theme="rose"
+        action={
+          <div className="focus-today-pill" style={{ margin: 0 }}>
+            <Clock size={15} />
+            <span>
+              Today&apos;s Focus: <strong>{todayMinutes} min</strong>
+            </span>
+          </div>
+        }
+      />
 
       <div className="focus-card">
-        <div className="focus-today-pill">
-          <Clock size={15} />
-          <span>
-            Today&apos;s Focus: <strong>{todayMinutes} min</strong>
-          </span>
-        </div>
-
         {/* Presets */}
         <div className="focus-presets">
           {[15, 25, 45, 60].map((mins) => (
