@@ -9,12 +9,14 @@ const noteSchema = new mongoose.Schema(
     tags: [{ type: String }],
     favorite: { type: Boolean, default: false },
     // PDF ya Image attachment store karne ke liye
-    attachment: {
-      name: { type: String, default: "" },
-      type: { type: String, default: "" }, // e.g. "application/pdf", "image/png"
-      data: { type: String, default: "" }, // Base64 Data URL
-      size: { type: Number, default: 0 },
-    },
+    attachments: [
+      {
+        name: String,
+        type: String,
+        data: String,
+        size: Number,
+      },
+    ],
   },
   { timestamps: true }
 );
