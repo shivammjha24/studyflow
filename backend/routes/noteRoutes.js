@@ -16,18 +16,27 @@ router.get("/", async (req, res) => {
   }
 });
 
-// CREATE note (with optional tags & PDF/Image attachment)
+// CREATE note (with optional tags & multiple PDF/Image attachments)
 router.post("/", async (req, res) => {
   try {
-    const { title, content, subject, tags, attachment } = req.body;
+    const { title, content, subject, tags, attachment, attachments } = req.body;
+
+    const validAttachments = Array.isArray(attachments)
+      ? attachments.filter((file) => file && file.data)
+      : attachment?.data
+      ? [attachment]
+      : [];
+
     const newNote = await Note.create({
       title,
       content: content || "",
       subject: subject || "General",
       tags: Array.isArray(tags) ? tags : [],
-      attachment: attachment?.data ? attachment : undefined,
+      attachment: validAttachments[0] || undefined,
+      attachments: validAttachments,
       user: req.userId,
     });
+
     res.status(201).json(newNote);
   } catch (err) {
     res.status(400).json({ error: err.message });
